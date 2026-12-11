@@ -239,53 +239,54 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     index: "04",
-    id: "dsp-fft-psd",
-    fileKey: "dsp-fft",
-    matchKeywords: ["dsp", "fft", "psd", "sinyal", "signal", "wavelet"],
+    id: "onemusic-app",
+    fileKey: "onemusic",
+    matchKeywords: ["onemusic", "music", "audio", "player"],
+    repoSlug: "OneMusic",
     title: {
-      id: "Kasir-Nasution",
-      en: "Kasir-Nasution",
+      id: "OneMusic — Aplikasi Web Pemutar Musik",
+      en: "OneMusic — Web Music Player App",
     },
-    category: "Vision & DSP",
+    category: "Web App",
     year: "2026",
     role: {
-      id: "Signal Processing Engineer",
-      en: "Signal Processing Engineer",
+      id: "Frontend Developer",
+      en: "Frontend Developer",
     },
     metric: {
-      id: "FFT · PSD · Nyquist Theorem",
-      en: "FFT · PSD · Nyquist Theorem",
+      id: "TypeScript · Web Audio · Responsive UI",
+      en: "TypeScript · Web Audio · Responsive UI",
     },
     summary: {
-      id: "Analisis spektrum sinyal hasil sampling di domain frekuensi menggunakan Fast Fourier Transform (FFT), Power Spectral Density (PSD), dan pengujian aliasing Nyquist.",
-      en: "Frequency-domain spectrum analysis of sampled signals using Fast Fourier Transform (FFT), Power Spectral Density (PSD), and Nyquist aliasing validation.",
+      id: "Aplikasi web pemutar musik responsif berbasis TypeScript dengan kontrol playback interaktif, manajemen daftar putar, dan antarmuka modern.",
+      en: "Responsive TypeScript-based web music player application featuring interactive playback controls, playlist management, and a modern interface.",
     },
     architecture: [
-      "Time-Domain Signal Sampling",
-      "Nyquist Rate Validation",
-      "FFT & Power Spectral Density",
-      "Spectral Visualization (Matplotlib)",
+      "TypeScript UI Components",
+      "HTML5 Audio Playback Engine",
+      "Playlist & Queue State",
+      "Responsive Web Layout",
     ],
     problem: {
-      id: "Komponen frekuensi dominan dan interferensi noise tersembunyi di domain waktu, sedangkan laju sampling yang terlalu rendah memicu aliasing.",
-      en: "Dominant frequency components and noise interference remain hidden in the time domain, while insufficient sampling rates trigger aliasing.",
+      id: "Pengalaman mendengarkan musik di web membutuhkan kontrol playback yang responsif, transisi state audio yang mulus, serta tampilan yang nyaman di desktop maupun mobile.",
+      en: "Web-based music listening requires responsive playback controls, smooth audio state transitions, and an adaptive interface across desktop and mobile.",
     },
     solution: {
-      id: "Mengimplementasikan pipeline analisis spektral di Python (NumPy, SciPy, Matplotlib) untuk transformasi FFT, estimasi PSD, dan validasi teorema sampling Nyquist.",
-      en: "Implemented a spectral analysis pipeline in Python (NumPy, SciPy, Matplotlib) for FFT transformation, PSD estimation, and Nyquist sampling theorem validation.",
+      id: "Membangun aplikasi pemutar musik berbasis TypeScript dengan manajemen state pemutaran yang terstruktur, kontrol audio interaktif, dan tata letak responsif.",
+      en: "Built a TypeScript-powered music player application with structured playback state management, interactive audio controls, and a responsive layout.",
     },
     results: {
       id: [
-        "Memetakan distribusi energi spektral secara akurat untuk eksperimen sistem komunikasi digital.",
-        "Memvalidasi pengaruh variasi laju sampling terhadap batas Nyquist dan kualitas rekonstruksi sinyal.",
+        "Menghadirkan pemutar musik web yang ringan, responsif, dan mudah digunakan di berbagai ukuran layar.",
+        "Kode sumber terstruktur dengan TypeScript dan terdokumentasi terbuka di GitHub.",
       ],
       en: [
-        "Accurately mapped spectral energy distributions for digital communication system experiments.",
-        "Validated the impact of varying sampling rates against the Nyquist limit and signal reconstruction quality.",
+        "Delivered a lightweight, responsive web music player usable across various screen sizes.",
+        "Cleanly structured TypeScript codebase openly documented on GitHub.",
       ],
     },
-    stack: ["Python", "NumPy", "SciPy", "Matplotlib", "FFT", "PSD"],
-    repoUrl: "https://github.com/mhdridwannst/Kasir-Nasution.git",
+    stack: ["TypeScript", "HTML5 Audio", "CSS", "Git"],
+    repoUrl: "https://github.com/mhdridwannst/OneMusic",
   },
   {
     index: "05",
@@ -454,16 +455,8 @@ export const CERTIFICATES: CertificateItem[] = [
     year: "2026",
     group: "Network & Security",
     focus: {
-      id: [
-        "Reconnaissance",
-        "Vulnerability Assessment",
-        "Penetration Testing",
-      ],
-      en: [
-        "Reconnaissance",
-        "Vulnerability Assessment",
-        "Penetration Testing",
-      ],
+      id: ["Reconnaissance", "Vulnerability Assessment", "Penetration Testing"],
+      en: ["Reconnaissance", "Vulnerability Assessment", "Penetration Testing"],
     },
   },
   {
@@ -696,24 +689,26 @@ export const HIDDEN_REPOS = new Set([
   "light-of-river",
 ]);
 
-export const REPO_OVERRIDES: Record<string, { description?: Localized<string> }> =
-  {
-    "Go-Back-end": {
-      description: {
-        id: "Implementasi layanan backend, HTTP routing, dan eksperimen concurrency menggunakan Go.",
-        en: "Backend service implementation, HTTP routing, and concurrency experiments built with Go.",
-      },
+export const REPO_OVERRIDES: Record<
+  string,
+  { description?: Localized<string> }
+> = {
+  "Go-Back-end": {
+    description: {
+      id: "Implementasi layanan backend, HTTP routing, dan eksperimen concurrency menggunakan Go.",
+      en: "Backend service implementation, HTTP routing, and concurrency experiments built with Go.",
     },
-    "Backend-KN": {
-      description: {
-        id: "Layanan backend untuk sistem Point of Sale (POS) Kasir Nasution.",
-        en: "Backend service for the Kasir Nasution Point of Sale (POS) system.",
-      },
+  },
+  "Backend-KN": {
+    description: {
+      id: "Layanan backend untuk sistem Point of Sale (POS) Kasir Nasution.",
+      en: "Backend service for the Kasir Nasution Point of Sale (POS) system.",
     },
-    OneMusic: {
-      description: {
-        id: "Aplikasi web pemutar musik responsif berbasis TypeScript.",
-        en: "Responsive web music player application built with TypeScript.",
-      },
+  },
+  OneMusic: {
+    description: {
+      id: "Aplikasi web pemutar musik responsif berbasis TypeScript.",
+      en: "Responsive web music player application built with TypeScript.",
     },
-  };
+  },
+};
