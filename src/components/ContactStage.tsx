@@ -11,27 +11,31 @@ import {
   Mail,
   Send,
 } from "lucide-react";
-import { PROFILE } from "@/data/profile";
+import { PROFILE, pickLang } from "@/data/profile";
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from "@/components/Icons";
+import { useLanguage } from "@/components/LanguageProvider";
 import { Magnetic, ScrollReveal } from "@/components/MotionPrimitives";
 
 const TOPICS = [
-  "Kerja Praktik (KP)",
-  "Magang Backend / IoT",
-  "Network & Cybersecurity",
-  "Kolaborasi Proyek",
+  { id: "Kerja Praktik (KP)", en: "Internship (KP)" },
+  { id: "Magang Backend / IoT", en: "Backend / IoT Internship" },
+  { id: "Network & Cybersecurity", en: "Network & Cybersecurity" },
+  { id: "Kolaborasi Proyek", en: "Project Collaboration" },
 ];
 
 export function ContactStage() {
+  const { lang } = useLanguage();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
   const spotlight = useMotionTemplate`radial-gradient(460px circle at ${mouseX}px ${mouseY}px, rgba(110, 168, 255, 0.14), transparent 72%)`;
 
-  const [selectedTopic, setSelectedTopic] = useState(TOPICS[0]);
+  const [topicIdx, setTopicIdx] = useState(0);
   const [senderName, setSenderName] = useState("");
   const [note, setNote] = useState("");
   const [copied, setCopied] = useState(false);
+
+  const selectedTopic = TOPICS[topicIdx][lang];
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = panelRef.current?.getBoundingClientRect();
@@ -41,12 +45,22 @@ export function ContactStage() {
   };
 
   const buildMessage = () => {
+    if (lang === "id") {
+      const intro = senderName.trim()
+        ? `Halo Ridwan, saya ${senderName.trim()}.`
+        : "Halo Ridwan,";
+      const body = note.trim()
+        ? note.trim()
+        : `Saya melihat portofolio Anda dan tertarik berdiskusi mengenai peluang ${selectedTopic}.`;
+      return `${intro} ${body}`;
+    }
+
     const intro = senderName.trim()
-      ? `Halo Ridwan, saya ${senderName.trim()}.`
-      : "Halo Ridwan,";
+      ? `Hi Ridwan, I'm ${senderName.trim()}.`
+      : "Hi Ridwan,";
     const body = note.trim()
       ? note.trim()
-      : `Saya melihat portofolio Anda dan tertarik berdiskusi mengenai peluang ${selectedTopic}.`;
+      : `I reviewed your portfolio and would like to discuss opportunities regarding ${selectedTopic}.`;
     return `${intro} ${body}`;
   };
 
@@ -61,7 +75,9 @@ export function ContactStage() {
 
   const handleSendEmail = () => {
     const subject = encodeURIComponent(
-      `[${selectedTopic}] Peluang untuk ${PROFILE.name}`,
+      lang === "id"
+        ? `[${selectedTopic}] Peluang untuk ${PROFILE.name}`
+        : `[${selectedTopic}] Opportunity for ${PROFILE.name}`,
     );
     const body = encodeURIComponent(buildMessage());
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
@@ -111,13 +127,15 @@ export function ContactStage() {
                   </span>
 
                   <h2 className="mt-5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.035em] text-white sm:text-5xl">
-                    Mari mulai diskusi untuk tim Anda.
+                    {lang === "id"
+                      ? "Mari mulai diskusi untuk tim Anda."
+                      : "Let's start a conversation for your team."}
                   </h2>
 
                   <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
-                    Siap berkontribusi untuk Kerja Praktik (KP), magang, maupun
-                    kolaborasi teknis di bidang Telekomunikasi, IoT, Backend,
-                    Computer Vision, dan Network Security.
+                    {lang === "id"
+                      ? "Siap berkontribusi untuk Kerja Praktik (KP), magang, maupun kolaborasi teknis di bidang Telekomunikasi, IoT, Backend, Computer Vision, dan Network Security."
+                      : "Ready to contribute to internships, engineering roles, or technical collaborations across Telecommunication, IoT, Backend, Computer Vision, and Network Security."}
                   </p>
                 </div>
 
@@ -130,7 +148,7 @@ export function ContactStage() {
                   >
                     <div>
                       <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
-                        Email Langsung
+                        {lang === "id" ? "Email Langsung" : "Direct Email"}
                       </div>
                       <div className="mt-0.5 break-all font-mono text-sm font-medium text-white sm:text-base">
                         {PROFILE.email}
@@ -140,12 +158,12 @@ export function ContactStage() {
                       {copied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-emerald-400" />
-                          Tersalin
+                          {lang === "id" ? "Tersalin" : "Copied"}
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          Salin
+                          {lang === "id" ? "Salin" : "Copy"}
                         </>
                       )}
                     </span>
@@ -186,7 +204,7 @@ export function ContactStage() {
                     >
                       <span className="inline-flex items-center gap-2">
                         <Download className="h-3.5 w-3.5" />
-                        CV PDF
+                        CV
                       </span>
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
@@ -197,25 +215,25 @@ export function ContactStage() {
               {/* Right: Interactive Quick Message Composer */}
               <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-7 lg:col-span-6">
                 <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
-                  Kirim Pesan Cepat
+                  {lang === "id" ? "Kirim Pesan Cepat" : "Quick Message"}
                 </div>
 
                 {/* Step 1: Select Topic */}
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {TOPICS.map((topic) => {
-                    const active = selectedTopic === topic;
+                  {TOPICS.map((topic, idx) => {
+                    const active = topicIdx === idx;
                     return (
                       <button
-                        key={topic}
+                        key={topic.id}
                         type="button"
-                        onClick={() => setSelectedTopic(topic)}
+                        onClick={() => setTopicIdx(idx)}
                         className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] transition-all ${
                           active
                             ? "bg-white font-semibold text-[#0D1016]"
                             : "border border-white/15 text-zinc-300 hover:border-white/40 hover:text-white"
                         }`}
                       >
-                        {topic}
+                        {topic[lang]}
                       </button>
                     );
                   })}
@@ -227,14 +245,22 @@ export function ContactStage() {
                     type="text"
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
-                    placeholder="Nama / Perusahaan (opsional)"
+                    placeholder={
+                      lang === "id"
+                        ? "Nama / Perusahaan (opsional)"
+                        : "Name / Company (optional)"
+                    }
                     className="w-full rounded-xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#6EA8FF] focus:outline-none"
                   />
                   <textarea
                     rows={3}
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder={`Tulis detail singkat tentang ${selectedTopic} (opsional)...`}
+                    placeholder={
+                      lang === "id"
+                        ? `Tulis detail singkat tentang ${selectedTopic} (opsional)...`
+                        : `Write a brief note about ${selectedTopic} (optional)...`
+                    }
                     className="w-full resize-none rounded-xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#6EA8FF] focus:outline-none"
                   />
                 </div>
@@ -248,7 +274,9 @@ export function ContactStage() {
                       className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0D1016] transition-opacity hover:opacity-90"
                     >
                       <WhatsAppIcon className="h-4 w-4 text-emerald-600" />
-                      Kirim via WhatsApp
+                      {lang === "id"
+                        ? "Kirim via WhatsApp"
+                        : "Send via WhatsApp"}
                       <Send className="h-3.5 w-3.5" />
                     </button>
                   </Magnetic>
@@ -260,7 +288,7 @@ export function ContactStage() {
                       className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10"
                     >
                       <Mail className="h-3.5 w-3.5" />
-                      Kirim via Email
+                      {lang === "id" ? "Kirim via Email" : "Send via Email"}
                     </button>
                   </Magnetic>
                 </div>
@@ -273,7 +301,7 @@ export function ContactStage() {
         <div className="mt-10 flex flex-col items-center justify-between gap-4 font-mono text-xs text-[var(--fg-muted)] sm:flex-row">
           <div>
             © 2026 <strong className="text-[var(--fg)]">{PROFILE.name}</strong>{" "}
-            — {PROFILE.campus}
+            — {pickLang(PROFILE.campus, lang)}
           </div>
 
           <Magnetic>
@@ -282,7 +310,7 @@ export function ContactStage() {
               onClick={scrollToTop}
               className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line-strong)] px-4 py-2 text-[11px] uppercase tracking-wider text-[var(--fg)] transition-colors hover:bg-[var(--fg)] hover:text-[var(--bg)]"
             >
-              Kembali ke Atas
+              {lang === "id" ? "Kembali ke Atas" : "Back to Top"}
               <ArrowUp className="h-3.5 w-3.5" />
             </button>
           </Magnetic>

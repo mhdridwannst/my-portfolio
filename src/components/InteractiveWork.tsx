@@ -14,10 +14,12 @@ import {
 import {
   PROFILE,
   PROJECTS,
+  pickLang,
   type ProjectCategory,
   type ProjectItem,
 } from "@/data/profile";
 import { GitHubIcon } from "@/components/Icons";
+import { useLanguage } from "@/components/LanguageProvider";
 import { ScrollReveal, TiltFrame } from "@/components/MotionPrimitives";
 
 type FilterOption = "Semua" | ProjectCategory;
@@ -33,13 +35,12 @@ function ProjectMediaStage({
   isDev: boolean;
   onZoom: (src: string, title: string) => void;
 }) {
+  const { lang } = useLanguage();
   const [slideIdx, setSlideIdx] = useState(0);
   const [ogFailed, setOgFailed] = useState(false);
 
-  useEffect(() => {
-    setSlideIdx(0);
-    setOgFailed(false);
-  }, [project.id]);
+  const title = pickLang(project.title, lang);
+  const metric = pickLang(project.metric, lang);
 
   // 1. Prioritas Utama: Screenshot asli dari public/projects/
   if (images.length > 0) {
@@ -50,7 +51,7 @@ function ProjectMediaStage({
           <motion.img
             key={currentSrc}
             src={currentSrc}
-            alt={project.title}
+            alt={title}
             initial={{ opacity: 0.4, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0.4 }}
@@ -65,7 +66,7 @@ function ProjectMediaStage({
             <div className="flex items-center gap-1 rounded-full border border-white/20 bg-black/70 p-1 text-white backdrop-blur-md">
               <button
                 type="button"
-                aria-label="Foto sebelumnya"
+                aria-label={lang === "id" ? "Foto sebelumnya" : "Previous photo"}
                 onClick={(e) => {
                   e.stopPropagation();
                   setSlideIdx((prev) =>
@@ -81,7 +82,7 @@ function ProjectMediaStage({
               </span>
               <button
                 type="button"
-                aria-label="Foto berikutnya"
+                aria-label={lang === "id" ? "Foto berikutnya" : "Next photo"}
                 onClick={(e) => {
                   e.stopPropagation();
                   setSlideIdx((prev) => (prev + 1) % images.length);
@@ -97,12 +98,12 @@ function ProjectMediaStage({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onZoom(currentSrc, project.title);
+              onZoom(currentSrc, title);
             }}
             className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/20 bg-black/70 px-3 py-1.5 font-mono text-[11px] text-white backdrop-blur-md transition-colors hover:bg-black"
           >
             <Maximize2 className="h-3.5 w-3.5" />
-            Perbesar
+            {lang === "id" ? "Perbesar" : "Zoom"}
           </button>
         </div>
       </div>
@@ -150,7 +151,7 @@ function ProjectMediaStage({
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--line)] pt-3 font-mono text-[11px] text-[var(--fg-muted)]">
-        <span>{project.metric}</span>
+        <span>{metric}</span>
         {isDev && (
           <span className="text-[var(--accent)]">
             Drop: public/projects/{project.fileKey}.png
@@ -168,6 +169,7 @@ export function InteractiveWork({
   projectImages: Record<string, string[]>;
   isDev: boolean;
 }) {
+  const { lang } = useLanguage();
   const [filter, setFilter] = useState<FilterOption>("Semua");
   const [activeId, setActiveId] = useState<string>(PROJECTS[0].id);
   const [drawer, setDrawer] = useState<ProjectItem | null>(null);
@@ -218,13 +220,16 @@ export function InteractiveWork({
                 01 / Selected Engineering Work
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-                Proyek &amp; Studi Kasus
+                {lang === "id"
+                  ? "Proyek & Studi Kasus"
+                  : "Projects & Case Studies"}
               </h2>
             </div>
 
             <div className="flex flex-wrap gap-2">
               {filters.map((tab) => {
                 const isCurrent = filter === tab;
+                const label = tab === "Semua" && lang === "en" ? "All" : tab;
                 return (
                   <button
                     key={tab}
@@ -254,7 +259,7 @@ export function InteractiveWork({
                         className="absolute inset-0 -z-10 rounded-full bg-[var(--fg)]"
                       />
                     )}
-                    <span>{tab}</span>
+                    <span>{label}</span>
                   </button>
                 );
               })}
@@ -299,22 +304,22 @@ export function InteractiveWork({
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <h3 className="font-display text-xl font-bold tracking-tight sm:text-2xl">
-                          {project.title}
+                          {pickLang(project.title, lang)}
                         </h3>
                         {imgCount > 0 && (
                           <span className="font-mono text-[10px] uppercase tracking-wider text-[var(--accent)]">
-                            {imgCount} Foto
+                            {imgCount} {lang === "id" ? "Foto" : "Photos"}
                           </span>
                         )}
                       </div>
 
                       <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-                        {project.summary}
+                        {pickLang(project.summary, lang)}
                       </p>
 
                       <div className="mt-3.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--fg-muted)]">
                         <span className="text-[var(--fg)]">
-                          {project.metric}
+                          {pickLang(project.metric, lang)}
                         </span>
                         <span>·</span>
                         <button
@@ -325,7 +330,9 @@ export function InteractiveWork({
                           }}
                           className="cursor-pointer underline decoration-[var(--line-strong)] underline-offset-4 hover:text-[var(--fg)]"
                         >
-                          Bedah Studi Kasus →
+                          {lang === "id"
+                            ? "Bedah Studi Kasus →"
+                            : "View Case Study →"}
                         </button>
                       </div>
                     </div>
@@ -350,6 +357,7 @@ export function InteractiveWork({
                     <div className="overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--elevated)] shadow-[0_20px_50px_rgba(0,0,0,0.08)]">
                       <div className="aspect-[16/10] w-full overflow-hidden border-b border-[var(--line)]">
                         <ProjectMediaStage
+                          key={activeProject.id}
                           project={activeProject}
                           images={projectImages[activeProject.id] ?? []}
                           isDev={isDev}
@@ -360,7 +368,8 @@ export function InteractiveWork({
                       <div className="p-6">
                         <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
                           <span>
-                            {activeProject.category} · {activeProject.role}
+                            {activeProject.category} ·{" "}
+                            {pickLang(activeProject.role, lang)}
                           </span>
                           <span>{activeProject.year}</span>
                         </div>
@@ -382,7 +391,9 @@ export function InteractiveWork({
                             onClick={() => setDrawer(activeProject)}
                             className="cursor-pointer font-semibold underline underline-offset-4 hover:opacity-70"
                           >
-                            Buka Studi Kasus Lengkap
+                            {lang === "id"
+                              ? "Buka Studi Kasus Lengkap"
+                              : "Open Full Case Study"}
                           </button>
                           <a
                             href={activeProject.repoUrl}
@@ -438,14 +449,15 @@ export function InteractiveWork({
                 </div>
 
                 <h3 className="mt-6 font-display text-2xl font-bold sm:text-3xl">
-                  {drawer.title}
+                  {pickLang(drawer.title, lang)}
                 </h3>
                 <p className="mt-1 font-mono text-xs text-[var(--accent)]">
-                  {drawer.role} · {drawer.metric}
+                  {pickLang(drawer.role, lang)} · {pickLang(drawer.metric, lang)}
                 </p>
 
                 <div className="mt-6 aspect-[16/9] overflow-hidden rounded-xl border border-[var(--line)]">
                   <ProjectMediaStage
+                    key={drawer.id}
                     project={drawer}
                     images={projectImages[drawer.id] ?? []}
                     isDev={isDev}
@@ -456,22 +468,24 @@ export function InteractiveWork({
                 <div className="mt-8 space-y-6 text-sm leading-relaxed">
                   <div>
                     <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                      Permasalahan
+                      {lang === "id" ? "Permasalahan" : "Problem"}
                     </h4>
-                    <p className="mt-2">{drawer.problem}</p>
+                    <p className="mt-2">{pickLang(drawer.problem, lang)}</p>
                   </div>
                   <div>
                     <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                      Pendekatan &amp; Solusi
+                      {lang === "id"
+                        ? "Pendekatan & Solusi"
+                        : "Approach & Solution"}
                     </h4>
-                    <p className="mt-2">{drawer.solution}</p>
+                    <p className="mt-2">{pickLang(drawer.solution, lang)}</p>
                   </div>
                   <div>
                     <h4 className="font-mono text-xs uppercase tracking-wider text-[var(--fg-muted)]">
-                      Hasil Utama
+                      {lang === "id" ? "Hasil Utama" : "Key Results"}
                     </h4>
                     <ul className="mt-2.5 space-y-2">
-                      {drawer.results.map((r) => (
+                      {pickLang(drawer.results, lang).map((r) => (
                         <li key={r} className="flex items-start gap-2.5">
                           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" />
                           <span>{r}</span>
@@ -488,7 +502,7 @@ export function InteractiveWork({
                   onClick={() => setDrawer(null)}
                   className="cursor-pointer font-mono text-xs text-[var(--fg-muted)] hover:text-[var(--fg)]"
                 >
-                  ← Kembali
+                  {lang === "id" ? "← Kembali" : "← Back"}
                 </button>
                 <a
                   href={drawer.repoUrl}
@@ -497,7 +511,7 @@ export function InteractiveWork({
                   className="inline-flex items-center gap-2 rounded-full bg-[var(--fg)] px-5 py-2.5 font-mono text-xs font-semibold text-[var(--bg)]"
                 >
                   <GitHubIcon className="h-4 w-4" />
-                  Buka GitHub
+                  {lang === "id" ? "Buka GitHub" : "Open GitHub"}
                   <ArrowUpRight className="h-4 w-4" />
                 </a>
               </div>

@@ -19,9 +19,11 @@ import {
   EDUCATION,
   ORGANIZATIONS,
   PROFILE,
+  pickLang,
   type CertGroup,
 } from "@/data/profile";
 import type { ExperiencePhoto, ExtraCertificateDoc } from "@/lib/media";
+import { useLanguage } from "@/components/LanguageProvider";
 import { ScrollReveal, TiltFrame } from "@/components/MotionPrimitives";
 
 type CertFilter = "Semua" | CertGroup;
@@ -54,6 +56,7 @@ export function CredentialsVault({
   experiencePhotos: ExperiencePhoto[];
   isDev: boolean;
 }) {
+  const { lang } = useLanguage();
   const [filter, setFilter] = useState<CertFilter>("Semua");
   const [viewMode, setViewMode] = useState<ViewMode>("gallery");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
@@ -62,6 +65,9 @@ export function CredentialsVault({
   const allCerts: UnifiedCert[] = [
     ...CERTIFICATES.map((c) => ({
       ...c,
+      title: pickLang(c.title, lang),
+      issuer: pickLang(c.issuer, lang),
+      focus: pickLang(c.focus, lang),
       imageSrc: certificateAssets[c.id]?.imageSrc ?? null,
       pdfSrc: certificateAssets[c.id]?.pdfSrc ?? null,
     })),
@@ -69,10 +75,10 @@ export function CredentialsVault({
       id: e.id,
       fileKey: e.id,
       title: e.title,
-      issuer: "Sertifikat Terlampir",
+      issuer: lang === "id" ? "Sertifikat Terlampir" : "Attached Certificate",
       year: "2026",
       group: "Dev & AI" as CertGroup,
-      focus: ["Dokumen Terverifikasi"],
+      focus: [lang === "id" ? "Dokumen Terverifikasi" : "Verified Document"],
       imageSrc: e.imageSrc,
       pdfSrc: e.pdfSrc,
     })),
@@ -128,11 +134,14 @@ export function CredentialsVault({
                 02 / Verified Credentials
               </span>
               <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-                Galeri Sertifikasi ({allCerts.length})
+                {lang === "id"
+                  ? `Galeri Sertifikasi (${allCerts.length})`
+                  : `Certifications Gallery (${allCerts.length})`}
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
-                Klik sertifikat mana pun untuk membuka tampilan layar penuh dan
-                menavigasi antar dokumen menggunakan tombol panah.
+                {lang === "id"
+                  ? "Klik sertifikat mana pun untuk membuka tampilan layar penuh dan menavigasi antar dokumen menggunakan tombol panah."
+                  : "Click any certificate to open the full-screen viewer and navigate between credentials using arrow keys."}
               </p>
             </div>
 
@@ -155,7 +164,7 @@ export function CredentialsVault({
                         : "border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
                     }`}
                   >
-                    {tab}
+                    {tab === "Semua" && lang === "en" ? "All" : tab}
                   </button>
                 ))}
               </div>
@@ -279,7 +288,7 @@ export function CredentialsVault({
                       <div className="absolute top-3 right-3 flex items-center gap-1.5">
                         {cert.imageSrc && (
                           <span className="rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] text-emerald-400 backdrop-blur-md">
-                            Scan Asli
+                            {lang === "id" ? "Scan Asli" : "Original Scan"}
                           </span>
                         )}
                         {!cert.imageSrc && cert.pdfSrc && (
@@ -341,7 +350,9 @@ export function CredentialsVault({
                 </div>
                 <div className="flex items-center gap-3 font-mono text-xs text-[var(--fg-muted)]">
                   {(cert.imageSrc || cert.pdfSrc) && (
-                    <span className="text-[var(--accent)]">Lihat Dokumen</span>
+                    <span className="text-[var(--accent)]">
+                      {lang === "id" ? "Lihat Dokumen" : "View Document"}
+                    </span>
                   )}
                   <span>{cert.year}</span>
                 </div>
@@ -356,7 +367,7 @@ export function CredentialsVault({
             <div className="space-y-12 lg:col-span-6">
               <div>
                 <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-                  Pendidikan Formal
+                  {lang === "id" ? "Pendidikan Formal" : "Formal Education"}
                 </h3>
                 <div className="divide-y divide-[var(--line)]">
                   {EDUCATION.map((edu) => (
@@ -366,14 +377,15 @@ export function CredentialsVault({
                           {edu.institution}
                         </span>
                         <span className="font-mono text-xs text-[var(--accent)]">
-                          {edu.metric}
+                          {pickLang(edu.metric, lang)}
                         </span>
                       </div>
                       <div className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
-                        {edu.title} · {edu.period}
+                        {pickLang(edu.title, lang)} ·{" "}
+                        {pickLang(edu.period, lang)}
                       </div>
                       <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
-                        {edu.detail}
+                        {pickLang(edu.detail, lang)}
                       </p>
                     </div>
                   ))}
@@ -382,27 +394,32 @@ export function CredentialsVault({
 
               <div>
                 <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-                  Organisasi &amp; Komunitas PENS
+                  {lang === "id"
+                    ? "Organisasi & Komunitas PENS"
+                    : "Organizations & Communities"}
                 </h3>
                 <div className="divide-y divide-[var(--line)]">
-                  {ORGANIZATIONS.map((org) => (
-                    <div key={org.name} className="py-4">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="text-base font-semibold">
-                          {org.name}
-                        </span>
-                        <span className="font-mono text-xs text-[var(--fg-muted)]">
-                          {org.period}
-                        </span>
+                  {ORGANIZATIONS.map((org) => {
+                    const orgName = pickLang(org.name, lang);
+                    return (
+                      <div key={orgName} className="py-4">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="text-base font-semibold">
+                            {orgName}
+                          </span>
+                          <span className="font-mono text-xs text-[var(--fg-muted)]">
+                            {pickLang(org.period, lang)}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 font-mono text-xs text-[var(--accent)]">
+                          {pickLang(org.role, lang)}
+                        </div>
+                        <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
+                          {pickLang(org.detail, lang)}
+                        </p>
                       </div>
-                      <div className="mt-0.5 font-mono text-xs text-[var(--accent)]">
-                        {org.role}
-                      </div>
-                      <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
-                        {org.detail}
-                      </p>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -410,7 +427,9 @@ export function CredentialsVault({
             <div className="space-y-12 lg:col-span-6">
               <div>
                 <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-                  Spesifikasi Teknis
+                  {lang === "id"
+                    ? "Spesifikasi Teknis"
+                    : "Technical Specifications"}
                 </h3>
                 <div className="divide-y divide-[var(--line)]">
                   {CAPABILITY_SPECS.map((spec) => (
@@ -422,7 +441,7 @@ export function CredentialsVault({
                         {spec.code} — {spec.domain}
                       </div>
                       <div className="font-mono text-xs leading-relaxed sm:col-span-8">
-                        {spec.stack}
+                        {pickLang(spec.stack, lang)}
                       </div>
                     </div>
                   ))}
@@ -432,7 +451,9 @@ export function CredentialsVault({
               {experiencePhotos.length > 0 && (
                 <div>
                   <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
-                    Dokumentasi Kegiatan ({experiencePhotos.length})
+                    {lang === "id"
+                      ? `Dokumentasi Kegiatan (${experiencePhotos.length})`
+                      : `Activity Documentation (${experiencePhotos.length})`}
                   </h3>
                   <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {experiencePhotos.map((photo) => (
@@ -547,9 +568,20 @@ export function CredentialsVault({
                       {activeLightbox.title}
                     </h4>
                     <p className="mt-2 max-w-md text-sm text-[var(--fg-muted)]">
-                      Diterbitkan oleh <strong>{activeLightbox.issuer}</strong>{" "}
-                      ({activeLightbox.year}) atas nama{" "}
-                      <strong>{PROFILE.name}</strong>.
+                      {lang === "id" ? (
+                        <>
+                          Diterbitkan oleh{" "}
+                          <strong>{activeLightbox.issuer}</strong> (
+                          {activeLightbox.year}) atas nama{" "}
+                          <strong>{PROFILE.name}</strong>.
+                        </>
+                      ) : (
+                        <>
+                          Issued by <strong>{activeLightbox.issuer}</strong> (
+                          {activeLightbox.year}) to{" "}
+                          <strong>{PROFILE.name}</strong>.
+                        </>
+                      )}
                     </p>
                     <div className="mt-5 flex flex-wrap justify-center gap-2">
                       {activeLightbox.focus.map((f) => (
@@ -568,7 +600,9 @@ export function CredentialsVault({
               {/* Modal Footer */}
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] px-6 py-4 font-mono text-xs">
                 <span className="text-[var(--fg-muted)]">
-                  Gunakan tombol ← / → untuk berpindah sertifikat
+                  {lang === "id"
+                    ? "Gunakan tombol ← / → untuk berpindah sertifikat"
+                    : "Use ← / → arrow keys to navigate credentials"}
                 </span>
                 <div className="flex items-center gap-3">
                   {activeLightbox.pdfSrc && (
@@ -579,7 +613,7 @@ export function CredentialsVault({
                       className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fg)] px-4 py-2 text-[var(--bg)]"
                     >
                       <FileText className="h-3.5 w-3.5" />
-                      Buka PDF Penuh
+                      {lang === "id" ? "Buka PDF Penuh" : "Open Full PDF"}
                     </a>
                   )}
                   {activeLightbox.verifyUrl && (
@@ -589,7 +623,7 @@ export function CredentialsVault({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 underline underline-offset-4"
                     >
-                      Verifikasi Online
+                      {lang === "id" ? "Verifikasi Online" : "Verify Online"}
                       <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>
                   )}

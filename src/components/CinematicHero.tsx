@@ -3,8 +3,9 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, Check, Copy, Download, User } from "lucide-react";
-import { MARQUEE_CREDENTIALS, PROFILE } from "@/data/profile";
+import { MARQUEE_CREDENTIALS, PROFILE, pickLang } from "@/data/profile";
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from "@/components/Icons";
+import { useLanguage } from "@/components/LanguageProvider";
 import {
   InstitutionMarquee,
   Magnetic,
@@ -12,6 +13,7 @@ import {
 } from "@/components/MotionPrimitives";
 
 export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
+  const { lang } = useLanguage();
   const containerRef = useRef<HTMLElement | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -50,7 +52,7 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
               transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
               className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-muted)]"
             >
-              {PROFILE.degree} — {PROFILE.campus}
+              {pickLang(PROFILE.degree, lang)} — {pickLang(PROFILE.campus, lang)}
             </motion.div>
 
             <div className="mt-5 overflow-hidden">
@@ -93,19 +95,39 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
               transition={{ duration: 0.65, delay: 0.2 }}
               className="mt-8 max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg"
             >
-              Membangun sistem{" "}
-              <strong className="font-semibold text-[var(--fg)]">
-                IoT Telemetry (ESP32, MQTT, Go)
-              </strong>
-              , riset{" "}
-              <strong className="font-semibold text-[var(--fg)]">
-                Computer Vision &amp; Digital Signal Processing
-              </strong>
-              , serta infrastruktur{" "}
-              <strong className="font-semibold text-[var(--fg)]">
-                Jaringan &amp; Keamanan Siber
-              </strong>{" "}
-              tersertifikasi.
+              {lang === "id" ? (
+                <>
+                  Membangun sistem{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    IoT Telemetry (ESP32, MQTT, Go)
+                  </strong>
+                  , riset{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    Computer Vision &amp; Digital Signal Processing
+                  </strong>
+                  , serta infrastruktur{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    Jaringan &amp; Keamanan Siber
+                  </strong>{" "}
+                  tersertifikasi.
+                </>
+              ) : (
+                <>
+                  Engineering{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    IoT Telemetry systems (ESP32, MQTT, Go)
+                  </strong>
+                  ,{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    Computer Vision &amp; Digital Signal Processing
+                  </strong>{" "}
+                  research, and certified{" "}
+                  <strong className="font-semibold text-[var(--fg)]">
+                    Networking &amp; Cybersecurity
+                  </strong>{" "}
+                  infrastructure.
+                </>
+              )}
             </motion.p>
 
             {/* Magnetic Interactive Actions */}
@@ -120,7 +142,7 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                   href="#work"
                   className="group inline-flex items-center gap-2.5 rounded-full bg-[var(--fg)] px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-[var(--bg)] transition-opacity hover:opacity-90"
                 >
-                  Eksplorasi Karya
+                  {lang === "id" ? "Eksplorasi Karya" : "Explore Work"}
                   <ArrowDownRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:translate-y-0.5" />
                 </a>
               </Magnetic>
@@ -133,7 +155,7 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                   className="inline-flex items-center gap-2 rounded-full border border-[var(--line-strong)] px-5 py-3.5 text-xs font-semibold uppercase tracking-wider transition-colors hover:bg-[var(--surface)]"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  Unduh CV
+                  {lang === "id" ? "Unduh CV" : "Download CV"}
                 </a>
               </Magnetic>
 
@@ -145,7 +167,9 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                 {copied ? (
                   <>
                     <Check className="h-3.5 w-3.5 text-emerald-500" />
-                    <span className="text-[var(--fg)]">Email Disalin</span>
+                    <span className="text-[var(--fg)]">
+                      {lang === "id" ? "Email Disalin" : "Email Copied"}
+                    </span>
                   </>
                 ) : (
                   <>
@@ -175,7 +199,11 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                   {avatarSrc ? (
                     <img
                       src={avatarSrc}
-                      alt={`Potret ${PROFILE.name}`}
+                      alt={
+                        lang === "id"
+                          ? `Potret ${PROFILE.name}`
+                          : `Portrait of ${PROFILE.name}`
+                      }
                       className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
@@ -211,7 +239,7 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                     <LinkedInIcon className="h-4 w-4" />
                   </a>
                   <a
-                    href={PROFILE.whatsappUrl}
+                    href={pickLang(PROFILE.whatsappUrl, lang)}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="WhatsApp"
@@ -230,23 +258,31 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
           <div>
             <span className="block text-[10px] opacity-60">Status</span>
             <span className="mt-1 block text-[var(--fg)]">
-              Open for Kerja / Magang 2026
+              {lang === "id"
+                ? "Open for Kerja / Magang 2026"
+                : "Open for Internships & Roles 2026"}
             </span>
           </div>
           <div>
-            <span className="block text-[10px] opacity-60">Sertifikasi</span>
+            <span className="block text-[10px] opacity-60">
+              {lang === "id" ? "Sertifikasi" : "Certifications"}
+            </span>
             <span className="mt-1 block text-[var(--fg)]">
               9 Verified (Dicoding · Komdigi · Huawei)
             </span>
           </div>
           <div>
-            <span className="block text-[10px] opacity-60">Komunitas</span>
+            <span className="block text-[10px] opacity-60">
+              {lang === "id" ? "Komunitas" : "Communities"}
+            </span>
             <span className="mt-1 block text-[var(--fg)]">
               UKM SoftDev &amp; GDGoC PENS
             </span>
           </div>
           <div className="md:text-right">
-            <span className="block text-[10px] opacity-60">Fokus Utama</span>
+            <span className="block text-[10px] opacity-60">
+              {lang === "id" ? "Fokus Utama" : "Core Focus"}
+            </span>
             <span className="mt-1 block text-[var(--fg)]">
               IoT · Backend · Vision · NetSec
             </span>

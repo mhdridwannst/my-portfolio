@@ -79,7 +79,7 @@ export async function getGitHubPayload(): Promise<GitHubPayload> {
         id: r.id,
         name: r.name,
         description:
-          REPO_OVERRIDES[r.name]?.description ??
+          REPO_OVERRIDES[r.name]?.description?.id ??
           r.description ??
           "Repositori kode sumber dan dokumentasi teknis.",
         html_url: r.html_url,

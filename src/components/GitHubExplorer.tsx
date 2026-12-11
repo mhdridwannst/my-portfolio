@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
-import { PROFILE } from "@/data/profile";
+import { PROFILE, REPO_OVERRIDES } from "@/data/profile";
 import type { GitHubPayload } from "@/lib/github";
+import { useLanguage } from "@/components/LanguageProvider";
 
 const LANG_COLOR: Record<string, string> = {
   Python: "bg-sky-400",
@@ -20,7 +21,20 @@ function getColor(lang: string | null): string {
 }
 
 export function GitHubExplorer({ data }: { data: GitHubPayload }) {
+  const { lang } = useLanguage();
   const [selectedLang, setSelectedLang] = useState<string>("Semua");
+
+  const getRepoDescription = (name: string, fallback: string) => {
+    const override = REPO_OVERRIDES[name]?.description?.[lang];
+    if (override) return override;
+    if (
+      lang === "en" &&
+      fallback === "Repositori kode sumber dan dokumentasi teknis."
+    ) {
+      return "Source code repository and technical documentation.";
+    }
+    return fallback;
+  };
 
   const availableLangs = [
     "Semua",
@@ -50,7 +64,7 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
               03 / Live Open Source
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-              Repositori GitHub
+              {lang === "id" ? "Repositori GitHub" : "GitHub Repositories"}
             </h2>
           </div>
 
@@ -94,18 +108,18 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
               </div>
 
               <div className="flex flex-wrap gap-1.5">
-                {availableLangs.map((lang) => (
+                {availableLangs.map((langOption) => (
                   <button
-                    key={lang}
+                    key={langOption}
                     type="button"
-                    onClick={() => setSelectedLang(lang)}
+                    onClick={() => setSelectedLang(langOption)}
                     className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] transition-colors ${
-                      selectedLang === lang
+                      selectedLang === langOption
                         ? "bg-[var(--fg)] text-[var(--bg)]"
                         : "border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
                     }`}
                   >
-                    {lang}
+                    {langOption === "Semua" && lang === "en" ? "All" : langOption}
                   </button>
                 ))}
               </div>
@@ -132,7 +146,7 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
               </div>
 
               <div className="col-span-5 text-sm text-[var(--fg-muted)]">
-                {repo.description}
+                {getRepoDescription(repo.name, repo.description)}
               </div>
 
               <div className="col-span-2 inline-flex items-center gap-2 font-mono text-xs">
