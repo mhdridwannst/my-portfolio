@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import {
-  Bricolage_Grotesque,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans, Syne } from "next/font/google";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
+const syne = Syne({
+  variable: "--font-syne",
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["600", "700", "800"],
 });
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -25,20 +22,19 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Mhd. Ridwan — Telecom, IoT, Backend & Network Systems | PENS",
+  title: "Mhd. Ridwan — Portfolio",
   description:
-    "Portofolio Mhd. Ridwan, mahasiswa D4 Teknik Telekomunikasi Semester 6 di Politeknik Elektronika Negeri Surabaya (PENS). Berpengalaman pada IoT Telemetry, Backend (Go/Next.js), Computer Vision, DSP, Networking, dan Cybersecurity.",
+    "Portofolio Mhd. Ridwan, mahasiswa D4 Teknik Telekomunikasi Semester 6 di Politeknik Elektronika Negeri Surabaya (PENS). Fokus pada IoT Telemetry, Backend (Go & Next.js), Computer Vision, Signal Processing, Networking, dan Cybersecurity.",
 };
 
-const themeInitScript = `
+const themeInit = `
 (function() {
   try {
-    var stored = localStorage.getItem('ridwan-theme');
-    var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    if (stored === 'dark' || (!stored && prefersDark) || !stored) {
-      document.documentElement.classList.add('dark');
-    } else {
+    var saved = localStorage.getItem('ridwan-theme');
+    if (saved === 'light') {
       document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
     }
   } catch (e) {}
 })();
@@ -53,13 +49,14 @@ export default function RootLayout({
     <html
       lang="id"
       suppressHydrationWarning
-      className={`${bricolage.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
+      className={`${syne.variable} ${plusJakarta.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
-      <body className="bg-[#F7F8FA] text-zinc-900 antialiased selection:bg-blue-600 selection:text-white dark:bg-[#09090B] dark:text-zinc-100">
-        {children}
+      <body className="antialiased selection:bg-[var(--fg)] selection:text-[var(--bg)]">
+        <div className="film-grain" aria-hidden="true" />
+        <SmoothScroll>{children}</SmoothScroll>
       </body>
     </html>
   );

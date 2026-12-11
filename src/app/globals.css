@@ -3,67 +3,58 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --font-display: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-syne), ui-sans-serif, system-ui, sans-serif;
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --bg: #f3f3eb;
+  --surface: #eceae3;
+  --elevated: #ffffff;
+  --fg: #0e0e11;
+  --fg-muted: #5a5b63;
+  --line: rgba(14, 14, 17, 0.12);
+  --line-strong: rgba(14, 14, 17, 0.28);
+  --accent: #0f4c81;
+  --accent-soft: rgba(15, 76, 129, 0.1);
+}
+
+.dark {
+  --bg: #08090b;
+  --surface: #101217;
+  --elevated: #151820;
+  --fg: #f2f1ed;
+  --fg-muted: #8b8f9b;
+  --line: rgba(242, 241, 237, 0.11);
+  --line-strong: rgba(242, 241, 237, 0.26);
+  --accent: #6ea8ff;
+  --accent-soft: rgba(110, 168, 255, 0.12);
+}
+
 @layer base {
   html {
-    scroll-behavior: smooth;
+    background-color: var(--bg);
+    color: var(--fg);
   }
 
   body {
+    background-color: var(--bg);
+    color: var(--fg);
     font-family: var(--font-sans);
+    overflow-x: hidden;
     transition:
-      background-color 220ms ease,
-      color 220ms ease;
+      background-color 260ms ease,
+      color 260ms ease;
   }
 }
 
-/* Subtle dot canvas for architectural depth without AI-slop neon blobs */
-.bg-subtle-dots {
-  background-image: radial-gradient(
-    rgba(15, 23, 42, 0.08) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
-}
-
-.dark .bg-subtle-dots {
-  background-image: radial-gradient(
-    rgba(255, 255, 255, 0.06) 1px,
-    transparent 1px
-  );
-  background-size: 24px 24px;
-}
-
-@keyframes drawerIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0.7;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
-
-@keyframes modalIn {
-  from {
-    transform: scale(0.97) translateY(-6px);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1) translateY(0);
-    opacity: 1;
-  }
-}
-
-.animate-drawer {
-  animation: drawerIn 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.animate-modal {
-  animation: modalIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Subtle analog film grain for tactile depth */
+.film-grain {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  opacity: 0.028;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
