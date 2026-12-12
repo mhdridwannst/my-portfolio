@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -10,11 +11,9 @@ import {
   FileText,
   Grid2X2,
   List,
-  Maximize2,
   Radar,
   Server,
   Shield,
-  ShieldCheck,
   X,
 } from "lucide-react";
 import {
@@ -28,7 +27,6 @@ import {
 } from "@/data/profile";
 import type { ExperiencePhoto, ExtraCertificateDoc } from "@/lib/media";
 import { useLanguage } from "@/components/LanguageProvider";
-import { ScrollReveal, TiltFrame } from "@/components/MotionPrimitives";
 
 type CertFilter = "Semua" | CertGroup;
 type ViewMode = "gallery" | "list";
@@ -42,7 +40,6 @@ const SPEC_ICON: Record<string, React.ReactNode> = {
 
 interface UnifiedCert {
   id: string;
-  fileKey: string;
   title: string;
   issuer: string;
   year: string;
@@ -57,7 +54,6 @@ export function CredentialsVault({
   certificateAssets,
   extraCertificates,
   experiencePhotos,
-  isDev,
 }: {
   certificateAssets: Record<
     string,
@@ -65,11 +61,11 @@ export function CredentialsVault({
   >;
   extraCertificates: ExtraCertificateDoc[];
   experiencePhotos: ExperiencePhoto[];
-  isDev: boolean;
 }) {
   const { lang } = useLanguage();
   const [filter, setFilter] = useState<CertFilter>("Semua");
   const [viewMode, setViewMode] = useState<ViewMode>("gallery");
+  const [showAllCertificates, setShowAllCertificates] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [zoomExp, setZoomExp] = useState<ExperiencePhoto | null>(null);
 
@@ -84,12 +80,11 @@ export function CredentialsVault({
     })),
     ...extraCertificates.map((e) => ({
       id: e.id,
-      fileKey: e.id,
       title: e.title,
       issuer: lang === "id" ? "Sertifikat Terlampir" : "Attached Certificate",
       year: "2026",
       group: "Dev & AI" as CertGroup,
-      focus: [lang === "id" ? "Dokumen Terverifikasi" : "Verified Document"],
+      focus: [lang === "id" ? "Dokumen terlampir" : "Attached document"],
       imageSrc: e.imageSrc,
       pdfSrc: e.pdfSrc,
     })),
@@ -97,9 +92,24 @@ export function CredentialsVault({
 
   const visibleCerts =
     filter === "Semua" ? allCerts : allCerts.filter((c) => c.group === filter);
+  const displayedCerts = showAllCertificates
+    ? visibleCerts
+    : visibleCerts.slice(0, 6);
 
   const activeLightbox =
     lightboxIdx !== null ? (visibleCerts[lightboxIdx] ?? null) : null;
+  const certificateGroupLabel = (group: CertGroup) =>
+    lang === "en"
+      ? group
+      : group === "Network & Security"
+        ? "Jaringan & Keamanan"
+        : "Pengembangan & AI";
+  const certificateFilterLabel = (tab: CertFilter) =>
+    tab === "Semua"
+      ? lang === "id"
+        ? "Semua"
+        : "All"
+      : certificateGroupLabel(tab);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -129,30 +139,30 @@ export function CredentialsVault({
     };
   }, [lightboxIdx, zoomExp, visibleCerts.length]);
 
-  const uploadedCount = allCerts.filter((c) => c.imageSrc || c.pdfSrc).length;
-
   return (
     <section
       id="credentials"
-      className="scroll-mt-10 border-t border-[var(--line)] py-24 md:py-32"
+      className="scroll-mt-24 border-t border-[var(--line)] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 md:px-12">
         {/* Header */}
-        <ScrollReveal>
           <div className="flex flex-col justify-between gap-6 border-b border-[var(--line-strong)] pb-8 lg:flex-row lg:items-end">
             <div>
               <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent)]">
-                02 / Verified Credentials
-              </span>
-              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
+                02 /{" "}
                 {lang === "id"
-                  ? `Galeri Sertifikasi (${allCerts.length})`
-                  : `Certifications Gallery (${allCerts.length})`}
+                  ? "Pendidikan & kredensial"
+                  : "Education & credentials"}
+              </span>
+              <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.045em] sm:text-4xl">
+                {lang === "id"
+                  ? `Sertifikat & pembelajaran (${allCerts.length})`
+                  : `Certificates & learning (${allCerts.length})`}
               </h2>
               <p className="mt-2 max-w-2xl text-sm text-[var(--fg-muted)]">
                 {lang === "id"
-                  ? "Klik sertifikat mana pun untuk membuka tampilan layar penuh dan menavigasi antar dokumen menggunakan tombol panah."
-                  : "Click any certificate to open the full-screen viewer and navigate between credentials using arrow keys."}
+                  ? "Pilih dokumen untuk melihatnya dalam ukuran penuh."
+                  : "Open a document to view it at full size."}
               </p>
             </div>
 
@@ -167,6 +177,7 @@ export function CredentialsVault({
                     type="button"
                     onClick={() => {
                       setFilter(tab);
+                      setShowAllCertificates(false);
                       setLightboxIdx(null);
                     }}
                     className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
@@ -175,7 +186,7 @@ export function CredentialsVault({
                         : "border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
                     }`}
                   >
-                    {tab === "Semua" && lang === "en" ? "All" : tab}
+                    {certificateFilterLabel(tab)}
                   </button>
                 ))}
               </div>
@@ -185,7 +196,9 @@ export function CredentialsVault({
                 <button
                   type="button"
                   onClick={() => setViewMode("gallery")}
-                  aria-label="Tampilan galeri visual"
+                  aria-label={
+                    lang === "id" ? "Tampilan galeri visual" : "Gallery view"
+                  }
                   className={`cursor-pointer rounded-full p-1.5 transition-colors ${
                     viewMode === "gallery"
                       ? "bg-[var(--fg)] text-[var(--bg)]"
@@ -197,7 +210,9 @@ export function CredentialsVault({
                 <button
                   type="button"
                   onClick={() => setViewMode("list")}
-                  aria-label="Tampilan daftar ringkas"
+                  aria-label={
+                    lang === "id" ? "Tampilan daftar ringkas" : "List view"
+                  }
                   className={`cursor-pointer rounded-full p-1.5 transition-colors ${
                     viewMode === "list"
                       ? "bg-[var(--fg)] text-[var(--bg)]"
@@ -210,136 +225,104 @@ export function CredentialsVault({
             </div>
           </div>
 
-          {/* Dev-Only Helper Banner (Auto-hides on Vercel Production) */}
-          {isDev && uploadedCount < CERTIFICATES.length && (
-            <div className="mt-6 rounded-xl border border-dashed border-[var(--accent)]/50 bg-[var(--accent-soft)] px-4 py-3 font-mono text-xs text-[var(--fg)]">
-              <strong>
-                Mode Lokal ({uploadedCount}/{CERTIFICATES.length} dokumen
-                terdeteksi):
-              </strong>{" "}
-              Taruh file gambar (<code>.jpg</code>/<code>.png</code>) atau{" "}
-              <code>.pdf</code> sertifikat aslimu di folder{" "}
-              <code>public/certificates/</code> — sistem otomatis mencocokkan
-              nama file (misal mengandung kata <code>komdigi</code>,{" "}
-              <code>huawei</code>, <code>security</code>, <code>bounty</code>,{" "}
-              <code>java</code>, <code>digistar</code>, <code>falcom</code>) dan
-              langsung menampilkannya di bawah ini.
-            </div>
-          )}
-        </ScrollReveal>
-
         {/* Visual Certificate Grid vs Compact List */}
         {viewMode === "gallery" ? (
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleCerts.map((cert, idx) => (
-              <ScrollReveal key={cert.id} delay={(idx % 3) * 0.05}>
-                <TiltFrame maxTilt={4} className="h-full">
-                  <article
-                    onClick={() => setLightboxIdx(idx)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        setLightboxIdx(idx);
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {displayedCerts.map((cert, idx) => (
+              <article
+                key={cert.id}
+                onClick={() => setLightboxIdx(idx)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    setLightboxIdx(idx);
+                  }
+                }}
+                className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--elevated)] transition-colors hover:border-[var(--line-strong)]"
+              >
+                <div className="relative aspect-[4/2.9] w-full overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]">
+                  {cert.imageSrc ? (
+                    <Image
+                      src={cert.imageSrc}
+                      alt={
+                        lang === "id"
+                          ? `Sertifikat ${cert.title}`
+                          : `Certificate: ${cert.title}`
                       }
-                    }}
-                    className="group flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-[var(--line)] bg-[var(--elevated)] transition-colors hover:border-[var(--line-strong)]"
-                  >
-                    {/* Visual 4:3 Certificate Frame */}
-                    <div className="relative aspect-[4/2.9] w-full overflow-hidden border-b border-[var(--line)] bg-[var(--surface)]">
-                      {cert.imageSrc ? (
-                        <img
-                          src={cert.imageSrc}
-                          alt={`Sertifikat ${cert.title}`}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-                      ) : cert.pdfSrc ? (
-                        <div className="relative h-full w-full">
-                          <iframe
-                            src={`${cert.pdfSrc}#toolbar=0&navpanes=0&scrollbar=0`}
-                            title={cert.title}
-                            className="pointer-events-none h-full w-full"
-                          />
-                          <div className="absolute inset-0 bg-transparent" />
-                        </div>
-                      ) : (
-                        <div className="flex h-full w-full flex-col justify-between p-5">
-                          <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
-                            <span className="inline-flex items-center gap-1.5 text-[var(--accent)]">
-                              <ShieldCheck className="h-3.5 w-3.5" />
-                              {cert.group}
-                            </span>
-                            <span>{cert.year}</span>
-                          </div>
-
-                          <div className="my-auto py-2">
-                            <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
-                              {cert.issuer}
-                            </div>
-                            <div className="mt-1.5 font-display text-base leading-snug font-bold">
-                              {cert.title}
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap gap-1.5">
-                            {cert.focus.slice(0, 2).map((tag) => (
-                              <span
-                                key={tag}
-                                className="rounded border border-[var(--line)] bg-[var(--elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
-                              >
-                                {tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* Zoom Cue */}
-                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                        {!cert.imageSrc && cert.pdfSrc && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] text-sky-400 backdrop-blur-md">
-                            <FileText className="h-3 w-3" />
-                            PDF
-                          </span>
-                        )}
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 backdrop-blur-md transition-opacity group-hover:opacity-100">
-                          <Maximize2 className="h-3.5 w-3.5" />
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-contain p-2"
+                    />
+                  ) : cert.pdfSrc ? (
+                    <div className="relative h-full w-full">
+                      <iframe
+                        src={`${cert.pdfSrc}#toolbar=0&navpanes=0&scrollbar=0`}
+                        title={cert.title}
+                        className="pointer-events-none h-full w-full"
+                      />
+                      <div className="absolute inset-0 bg-transparent" />
+                    </div>
+                  ) : (
+                    <div className="flex h-full w-full flex-col justify-between p-5">
+                      <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
+                        <span className="inline-flex items-center gap-1.5 text-[var(--accent)]">
+                          <FileText className="h-3.5 w-3.5" />
+                          {certificateGroupLabel(cert.group)}
                         </span>
+                        <span>{cert.year}</span>
                       </div>
-                    </div>
-
-                    {/* Card Caption */}
-                    <div className="flex flex-1 flex-col justify-between p-5">
-                      <div>
-                        <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--fg-muted)]">
-                          <span className="truncate">{cert.issuer}</span>
-                          <span className="shrink-0">{cert.year}</span>
+                      <div className="my-auto py-2">
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
+                          {cert.issuer}
                         </div>
-                        <h3 className="mt-1.5 text-sm leading-snug font-semibold transition-colors group-hover:text-[var(--accent)]">
+                        <div className="mt-1.5 font-display text-base leading-snug font-bold">
                           {cert.title}
-                        </h3>
-                      </div>
-
-                      {isDev && !cert.imageSrc && !cert.pdfSrc && (
-                        <div className="mt-3 border-t border-[var(--line)] pt-2.5 font-mono text-[10px] text-[var(--fg-muted)]">
-                          Drop: public/certificates/{cert.fileKey}.jpg
                         </div>
-                      )}
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {cert.focus.slice(0, 2).map((tag) => (
+                          <span
+                            key={tag}
+                            className="rounded border border-[var(--line)] bg-[var(--elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
+                          >
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                  </article>
-                </TiltFrame>
-              </ScrollReveal>
+                  )}
+                  {!cert.imageSrc && cert.pdfSrc && (
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1 rounded bg-black/75 px-2.5 py-1 font-mono text-[10px] text-white">
+                      <FileText className="h-3 w-3" />
+                      PDF
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex flex-1 flex-col justify-between p-4">
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--fg-muted)]">
+                      <span className="truncate">{cert.issuer}</span>
+                      <span className="shrink-0">{cert.year}</span>
+                    </div>
+                    <h3 className="mt-1.5 text-sm leading-snug font-semibold group-hover:text-[var(--accent)]">
+                      {cert.title}
+                    </h3>
+                  </div>
+                </div>
+              </article>
             ))}
           </div>
         ) : (
           <div className="mt-8 divide-y divide-[var(--line)] border-b border-[var(--line)]">
-            {visibleCerts.map((cert, idx) => (
+            {displayedCerts.map((cert, idx) => (
               <button
                 key={cert.id}
                 type="button"
                 onClick={() => setLightboxIdx(idx)}
-                className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-colors hover:bg-[var(--surface)]/60 px-3 -mx-3 rounded-xl"
+                className="group -mx-3 flex w-full cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-4 text-left transition-colors hover:bg-[var(--surface)]"
               >
                 <div className="flex items-baseline gap-4">
                   <span className="font-mono text-xs text-[var(--fg-muted)]">
@@ -357,7 +340,7 @@ export function CredentialsVault({
                 <div className="flex items-center gap-3 font-mono text-xs text-[var(--fg-muted)]">
                   {(cert.imageSrc || cert.pdfSrc) && (
                     <span className="text-[var(--accent)]">
-                      {lang === "id" ? "Lihat Dokumen" : "View Document"}
+                      {lang === "id" ? "Lihat dokumen" : "View document"}
                     </span>
                   )}
                   <span>{cert.year}</span>
@@ -367,8 +350,26 @@ export function CredentialsVault({
           </div>
         )}
 
+        {visibleCerts.length > 6 && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              aria-expanded={showAllCertificates}
+              onClick={() => setShowAllCertificates((showAll) => !showAll)}
+              className="rounded-md border border-[var(--line-strong)] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[var(--surface)]"
+            >
+              {showAllCertificates
+                ? lang === "id"
+                  ? "Tampilkan lebih sedikit"
+                  : "Show fewer"
+                : lang === "id"
+                  ? `Lihat semua ${visibleCerts.length} kredensial`
+                  : `View all ${visibleCerts.length} credentials`}
+            </button>
+          </div>
+        )}
+
         {/* Education, Organizations, Specs & Real Documentation Photos */}
-        <ScrollReveal>
           <div className="mt-24 grid items-start gap-14 border-t border-[var(--line)] pt-16 lg:grid-cols-12">
             <div className="space-y-14 lg:col-span-6">
               <div>
@@ -383,7 +384,7 @@ export function CredentialsVault({
                     >
                       <span
                         aria-hidden="true"
-                        className="absolute top-4 -left-[1.85rem] h-2.5 w-2.5 rotate-45 border border-[var(--accent)] bg-[var(--bg)] transition-colors group-hover:bg-[var(--accent)]"
+                        className="absolute top-4 -left-[1.25rem] h-2.5 w-2.5 rotate-45 border border-[var(--accent)] bg-[var(--bg)] transition-colors group-hover:bg-[var(--accent)]"
                       />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-display text-lg font-bold">
@@ -421,7 +422,7 @@ export function CredentialsVault({
                       >
                         <span
                           aria-hidden="true"
-                          className="absolute top-4 -left-[1.85rem] h-2.5 w-2.5 rotate-45 border border-[var(--line-strong)] bg-[var(--bg)] transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
+                          className="absolute top-4 -left-[1.25rem] h-2.5 w-2.5 rotate-45 border border-[var(--line-strong)] bg-[var(--bg)] transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
                         />
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-base font-semibold">
@@ -513,10 +514,12 @@ export function CredentialsVault({
                         onClick={() => setZoomExp(photo)}
                         className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-xl border border-[var(--line)] bg-black"
                       >
-                        <img
+                        <Image
                           src={photo.src}
                           alt={photo.caption}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          fill
+                          sizes="(max-width: 640px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
                         />
                         <span className="absolute inset-x-0 bottom-0 truncate bg-gradient-to-t from-black/80 to-transparent px-2.5 pt-6 pb-2 text-left text-[11px] text-white">
                           {photo.caption}
@@ -528,7 +531,6 @@ export function CredentialsVault({
               )}
             </div>
           </div>
-        </ScrollReveal>
       </div>
 
       {/* Fullscreen Interactive Certificate Lightbox */}
@@ -547,6 +549,9 @@ export function CredentialsVault({
               exit={{ scale: 0.96, opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-label={activeLightbox.title}
               className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--bg)] shadow-2xl"
             >
               {/* Modal Header */}
@@ -562,7 +567,11 @@ export function CredentialsVault({
                 <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
-                    aria-label="Sertifikat sebelumnya"
+                    aria-label={
+                      lang === "id"
+                        ? "Sertifikat sebelumnya"
+                        : "Previous certificate"
+                    }
                     onClick={() =>
                       setLightboxIdx(
                         (lightboxIdx - 1 + visibleCerts.length) %
@@ -578,7 +587,11 @@ export function CredentialsVault({
                   </span>
                   <button
                     type="button"
-                    aria-label="Sertifikat berikutnya"
+                    aria-label={
+                      lang === "id"
+                        ? "Sertifikat berikutnya"
+                        : "Next certificate"
+                    }
                     onClick={() =>
                       setLightboxIdx((lightboxIdx + 1) % visibleCerts.length)
                     }
@@ -588,7 +601,9 @@ export function CredentialsVault({
                   </button>
                   <button
                     type="button"
-                    aria-label="Tutup pratinjau"
+                    aria-label={
+                      lang === "id" ? "Tutup pratinjau" : "Close preview"
+                    }
                     onClick={() => setLightboxIdx(null)}
                     className="ml-2 cursor-pointer rounded-full border border-[var(--line)] p-2 hover:bg-[var(--surface)]"
                   >
@@ -600,11 +615,15 @@ export function CredentialsVault({
               {/* Document Stage */}
               <div className="relative flex-1 overflow-auto bg-[var(--surface)]">
                 {activeLightbox.imageSrc ? (
-                  <img
-                    src={activeLightbox.imageSrc}
-                    alt={activeLightbox.title}
-                    className="mx-auto max-h-[68vh] w-auto object-contain p-4"
-                  />
+                  <div className="relative mx-auto h-[68vh] w-full">
+                    <Image
+                      src={activeLightbox.imageSrc}
+                      alt={activeLightbox.title}
+                      fill
+                      sizes="100vw"
+                      className="object-contain p-4"
+                    />
+                  </div>
                 ) : activeLightbox.pdfSrc ? (
                   <iframe
                     src={activeLightbox.pdfSrc}
@@ -613,7 +632,7 @@ export function CredentialsVault({
                   />
                 ) : (
                   <div className="flex min-h-[320px] flex-col items-center justify-center p-10 text-center">
-                    <ShieldCheck className="h-10 w-10 text-[var(--accent)]" />
+                    <FileText className="h-10 w-10 text-[var(--accent)]" />
                     <h4 className="mt-4 font-display text-2xl font-bold">
                       {activeLightbox.title}
                     </h4>
@@ -696,13 +715,17 @@ export function CredentialsVault({
           >
             <div
               onClick={(e) => e.stopPropagation()}
-              className="max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-black"
+              className="w-[90vw] max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-black"
             >
-              <img
-                src={zoomExp.src}
-                alt={zoomExp.caption}
-                className="max-h-[82vh] w-auto object-contain"
-              />
+              <div className="relative h-[82vh] w-full">
+                <Image
+                  src={zoomExp.src}
+                  alt={zoomExp.caption}
+                  fill
+                  sizes="90vw"
+                  className="object-contain"
+                />
+              </div>
               <div className="flex items-center justify-between bg-[#0E1015] px-5 py-3 text-sm text-white">
                 <span>{zoomExp.caption}</span>
                 <button

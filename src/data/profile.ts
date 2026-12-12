@@ -18,10 +18,13 @@ export const PROFILE = {
   name: "Mhd. Ridwan",
   displayFirst: "MHD.",
   displayLast: "RIDWAN",
-  role: "Networking, IoT, Software, & Cybersecurity Enthusiast",
+  role: {
+    id: "Mahasiswa Teknik Telekomunikasi dengan fokus pada Pengembangan Software, IoT, Jaringan & Keamanan Jaringan.",
+    en: "Telecommunication Engineering Student · Software Development, IoT & Networks",
+  } satisfies Localized<string>,
   degree: {
-    id: "D4 Teknik Telekomunikasi · Semester 6",
-    en: "B.A.Sc. Telecommunication Engineering · Semester 6",
+    id: "D4 Teknik Telekomunikasi · Semester 6 · Politeknik Elektronika Negeri Surabaya",
+    en: "D4 Telecommunication Engineering · Semester 6",
   } satisfies Localized<string>,
   campus: {
     id: "Politeknik Elektronika Negeri Surabaya (PENS)",
@@ -47,17 +50,6 @@ export const PROFILE = {
   cvUrl: "/CV_Mhd_Ridwan.pdf",
   avatarBase: "ridwan",
 };
-
-export const MARQUEE_CREDENTIALS = [
-  "Politeknik Elektronika Negeri Surabaya (PENS)",
-  "Digital Talent Scholarship — Komdigi",
-  "Huawei ICT Academy",
-  "Merdeka Siber",
-  "UKM Software Development PENS",
-  "Google Developer Groups on Campus PENS",
-  "Dicoding Indonesia",
-  "Digistar Club",
-];
 
 export type ProjectCategory = "IoT & Backend" | "Vision & DSP" | "Web App";
 
@@ -611,7 +603,7 @@ export const EDUCATION = [
     institution: "Politeknik Elektronika Negeri Surabaya (PENS)",
     title: {
       id: "D4 Teknik Telekomunikasi — Semester 6",
-      en: "B.A.Sc. Telecommunication Engineering — Semester 6",
+      en: "D4 Telecommunication Engineering — Semester 6",
     } satisfies Localized<string>,
     metric: "GPA 3.33 / 4.00",
     detail: {

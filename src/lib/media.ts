@@ -41,7 +41,6 @@ export interface ResolvedMedia {
   >;
   extraCertificates: ExtraCertificateDoc[];
   experiencePhotos: ExperiencePhoto[];
-  isDev: boolean;
 }
 
 export function resolvePortfolioMedia(): ResolvedMedia {
@@ -148,6 +147,5 @@ export function resolvePortfolioMedia(): ResolvedMedia {
     certificateAssets,
     extraCertificates,
     experiencePhotos,
-    isDev: process.env.NODE_ENV === "development",
   };
 }

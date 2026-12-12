@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { resolvePortfolioMedia } from "@/lib/media";
 import { getGitHubPayload } from "@/lib/github";
-import { CinematicHero } from "@/components/CinematicHero";
-import { ContactStage } from "@/components/ContactStage";
+import { ContactSection } from "@/components/ContactSection";
 import { CredentialsVault } from "@/components/CredentialsVault";
-import { FloatingDock } from "@/components/FloatingDock";
 import { GitHubExplorer } from "@/components/GitHubExplorer";
-import { InteractiveWork } from "@/components/InteractiveWork";
+import { PortfolioHeader } from "@/components/PortfolioHeader";
+import { PortfolioHero } from "@/components/PortfolioHero";
+import { SelectedWork } from "@/components/SelectedWork";
 
 async function GitHubSectionServer() {
   const data = await getGitHubPayload();
@@ -18,21 +18,17 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)]">
-      <FloatingDock />
+      <PortfolioHeader />
 
       <main>
-        <CinematicHero avatarSrc={media.avatarSrc} />
+        <PortfolioHero avatarSrc={media.avatarSrc} />
 
-        <InteractiveWork
-          projectImages={media.projectImages}
-          isDev={media.isDev}
-        />
+        <SelectedWork projectImages={media.projectImages} />
 
         <CredentialsVault
           certificateAssets={media.certificateAssets}
           extraCertificates={media.extraCertificates}
           experiencePhotos={media.experiencePhotos}
-          isDev={media.isDev}
         />
 
         <Suspense
@@ -46,7 +42,7 @@ export default function Home() {
         </Suspense>
       </main>
 
-      <ContactStage />
+      <ContactSection />
     </div>
   );
 }

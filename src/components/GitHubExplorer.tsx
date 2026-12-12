@@ -63,13 +63,13 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
   return (
     <section
       id="github"
-      className="scroll-mt-10 border-t border-[var(--line)] py-24 md:py-32"
+      className="scroll-mt-24 border-t border-[var(--line)] py-16 sm:py-20"
     >
-      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+      <div className="mx-auto max-w-[1240px] px-5 sm:px-8 md:px-12">
         <div className="flex flex-col justify-between gap-6 border-b border-[var(--line-strong)] pb-8 md:flex-row md:items-end">
           <div>
             <span className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent)]">
-              03 / Live Open Source
+              03 / {displayLang === "id" ? "Kode terbuka" : "Open source"}
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
               {displayLang === "id" ? "Repositori GitHub" : "GitHub Repositories"}
