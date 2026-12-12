@@ -94,7 +94,7 @@ export function PortfolioHeader() {
           {section.id === "credentials" ? (
             <>
               <span className="md:hidden">
-                {lang === "id" ? "Latar" : "About"}
+                {lang === "id" ? "Sertifikat & Pendidikan" : "About"}
               </span>
               <span className="hidden md:inline">{section.label[lang]}</span>
             </>

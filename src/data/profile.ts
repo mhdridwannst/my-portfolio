@@ -20,11 +20,11 @@ export const PROFILE = {
   displayLast: "RIDWAN",
   role: {
     id: "Mahasiswa Teknik Telekomunikasi dengan fokus pada Pengembangan Software, IoT, Jaringan & Keamanan Jaringan.",
-    en: "Telecommunication Engineering Student · Software Development, IoT & Networks",
+    en: "Telecommunications Engineering Student focusing on Software Development, IoT, Networking & Network Security.",
   } satisfies Localized<string>,
   degree: {
     id: "D4 Teknik Telekomunikasi · Semester 6 · Politeknik Elektronika Negeri Surabaya",
-    en: "D4 Telecommunication Engineering · Semester 6",
+    en: "D4 Telecommunication Engineering · Semester 6 Electronic Engineering Polytechnic Institute of Surabaya ",
   } satisfies Localized<string>,
   campus: {
     id: "Politeknik Elektronika Negeri Surabaya (PENS)",
