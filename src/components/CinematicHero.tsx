@@ -3,7 +3,12 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDownRight, Check, Copy, Download, User } from "lucide-react";
-import { MARQUEE_CREDENTIALS, PROFILE, pickLang } from "@/data/profile";
+import {
+  CERTIFICATES,
+  MARQUEE_CREDENTIALS,
+  PROFILE,
+  pickLang,
+} from "@/data/profile";
 import { GitHubIcon, LinkedInIcon, WhatsAppIcon } from "@/components/Icons";
 import { useLanguage } from "@/components/LanguageProvider";
 import {
@@ -47,21 +52,27 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
           {/* Left Monumental Typography */}
           <div className="lg:col-span-8">
             <motion.div
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="font-mono text-xs uppercase tracking-[0.18em] text-[var(--fg-muted)]"
+              transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--fg-muted)]"
             >
-              {pickLang(PROFILE.degree, lang)} — {pickLang(PROFILE.campus, lang)}
+              <span className="text-[var(--fg)]">
+                {pickLang(PROFILE.degree, lang)}
+              </span>
+              <span aria-hidden="true" className="opacity-40">
+                /
+              </span>
+              <span>{pickLang(PROFILE.campus, lang)}</span>
             </motion.div>
 
-            <div className="mt-5 overflow-hidden">
+            <div className="mt-6 overflow-hidden">
               <motion.h1
                 style={{ x: titleX }}
                 initial={{ y: "100%" }}
                 animate={{ y: 0 }}
                 transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-                className="font-display text-[clamp(3.2rem,9vw,6.2rem)] leading-[0.88] font-extrabold tracking-[-0.045em]"
+                className="font-display text-[clamp(3.3rem,9.2vw,6.5rem)] leading-[0.86] font-extrabold tracking-[-0.045em]"
               >
                 {PROFILE.displayFirst}
               </motion.h1>
@@ -77,23 +88,40 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
                   delay: 0.08,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                className="flex flex-wrap items-baseline gap-x-6"
               >
-                <span className="font-display text-[clamp(3.2rem,9vw,6.2rem)] leading-[0.9] font-extrabold tracking-[-0.045em]">
+                <span className="block font-display text-[clamp(3.3rem,9.2vw,6.5rem)] leading-[0.88] font-extrabold tracking-[-0.045em]">
                   {PROFILE.displayLast}
-                </span>
-                <br /> <br />
-                <span className="font-mono text-xs uppercase tracking-[0.16em] text-[var(--accent)]">
-                  [ GPA {PROFILE.gpa} ]
                 </span>
               </motion.div>
             </div>
 
+            {/* Editorial Role & Metrics Strip */}
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.16 }}
+              className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 border-y border-[var(--line)] py-3 font-mono text-xs"
+            >
+              <span className="font-semibold uppercase tracking-[0.12em] text-[var(--fg)]">
+                {PROFILE.role}
+              </span>
+              <span aria-hidden="true" className="text-[var(--line-strong)]">
+                |
+              </span>
+              <span className="text-[var(--accent)]">GPA {PROFILE.gpa}</span>
+              <span aria-hidden="true" className="text-[var(--line-strong)]">
+                |
+              </span>
+              <span className="text-[var(--fg-muted)]">
+                {pickLang(PROFILE.availability, lang)}
+              </span>
+            </motion.div>
+
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, delay: 0.2 }}
-              className="mt-8 max-w-xl text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg"
+              transition={{ duration: 0.65, delay: 0.22 }}
+              className="mt-7 max-w-xl border-l-2 border-[var(--accent)] pl-5 text-base leading-relaxed text-[var(--fg-muted)] sm:text-lg"
             >
               {lang === "id" ? (
                 <>
@@ -268,7 +296,7 @@ export function CinematicHero({ avatarSrc }: { avatarSrc: string | null }) {
               {lang === "id" ? "Sertifikasi" : "Certifications"}
             </span>
             <span className="mt-1 block text-[var(--fg)]">
-              9 Verified (Dicoding · Komdigi · Huawei)
+              {CERTIFICATES.length} Verified (HTB · Komdigi · Huawei)
             </span>
           </div>
           <div>

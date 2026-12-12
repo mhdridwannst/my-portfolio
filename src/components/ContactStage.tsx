@@ -28,7 +28,7 @@ export function ContactStage() {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
-  const spotlight = useMotionTemplate`radial-gradient(460px circle at ${mouseX}px ${mouseY}px, rgba(110, 168, 255, 0.14), transparent 72%)`;
+  const spotlight = useMotionTemplate`radial-gradient(460px circle at ${mouseX}px ${mouseY}px, var(--accent-soft), transparent 72%)`;
 
   const [topicIdx, setTopicIdx] = useState(0);
   const [senderName, setSenderName] = useState("");
@@ -104,11 +104,11 @@ export function ContactStage() {
     >
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <ScrollReveal>
-          {/* Interactive High-Contrast Contact Studio Panel */}
+          {/* Interactive Theme-Adaptive Contact Studio Panel */}
           <div
             ref={panelRef}
             onMouseMove={handleMouseMove}
-            className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0D1016] p-7 text-[#F2F1ED] shadow-[0_30px_80px_rgba(0,0,0,0.28)] sm:p-12 lg:p-16"
+            className="relative overflow-hidden rounded-3xl border border-[var(--line-strong)] bg-[var(--elevated)] p-7 text-[var(--fg)] shadow-[0_24px_70px_rgba(0,0,0,0.08)] dark:shadow-[0_30px_80px_rgba(0,0,0,0.35)] sm:p-12 lg:p-16"
           >
             {/* Subtle cursor-following spotlight */}
             <motion.div
@@ -121,18 +121,17 @@ export function ContactStage() {
               {/* Left: Bold Headline & Direct Channels */}
               <div className="flex flex-col justify-between lg:col-span-6">
                 <div>
-                  <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.18em] text-[#6EA8FF]">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  <span className="inline-flex items-center font-mono text-xs uppercase tracking-[0.18em] text-[var(--accent)]">
                     04 / Open Channel · 2026
                   </span>
 
-                  <h2 className="mt-5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.035em] text-white sm:text-5xl">
+                  <h2 className="mt-5 font-display text-3xl leading-[1.06] font-bold tracking-[-0.035em] text-[var(--fg)] sm:text-5xl">
                     {lang === "id"
                       ? "Mari mulai diskusi untuk tim Anda."
                       : "Let's start a conversation for your team."}
                   </h2>
 
-                  <p className="mt-4 max-w-md text-sm leading-relaxed text-zinc-400">
+                  <p className="mt-4 max-w-md text-sm leading-relaxed text-[var(--fg-muted)]">
                     {lang === "id"
                       ? "Siap berkontribusi untuk Kerja Praktik (KP), magang, maupun kolaborasi teknis di bidang Telekomunikasi, IoT, Backend, Computer Vision, dan Network Security."
                       : "Ready to contribute to internships, engineering roles, or technical collaborations across Telecommunication, IoT, Backend, Computer Vision, and Network Security."}
@@ -144,20 +143,20 @@ export function ContactStage() {
                   <button
                     type="button"
                     onClick={copyEmail}
-                    className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-white/12 bg-white/[0.03] px-5 py-4 text-left transition-colors hover:border-[#6EA8FF]/50 hover:bg-white/[0.06]"
+                    className="group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--line)] bg-[var(--surface)]/60 px-5 py-4 text-left transition-colors hover:border-[var(--accent)]/60 hover:bg-[var(--surface)]"
                   >
                     <div>
-                      <div className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                      <div className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-muted)]">
                         {lang === "id" ? "Email Langsung" : "Direct Email"}
                       </div>
-                      <div className="mt-0.5 break-all font-mono text-sm font-medium text-white sm:text-base">
+                      <div className="mt-0.5 break-all font-mono text-sm font-medium text-[var(--fg)] sm:text-base">
                         {PROFILE.email}
                       </div>
                     </div>
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/15 px-3 py-1.5 font-mono text-[11px] text-zinc-300 group-hover:border-white/40 group-hover:text-white">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[var(--line-strong)] px-3 py-1.5 font-mono text-[11px] text-[var(--fg-muted)] group-hover:border-[var(--fg)] group-hover:text-[var(--fg)]">
                       {copied ? (
                         <>
-                          <Check className="h-3.5 w-3.5 text-emerald-400" />
+                          <Check className="h-3.5 w-3.5 text-emerald-500" />
                           {lang === "id" ? "Tersalin" : "Copied"}
                         </>
                       ) : (
@@ -174,7 +173,7 @@ export function ContactStage() {
                       href={PROFILE.linkedinUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 font-mono text-xs text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+                      className="group flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)]/40 px-4 py-3 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
                     >
                       <span className="inline-flex items-center gap-2">
                         <LinkedInIcon className="h-3.5 w-3.5" />
@@ -187,7 +186,7 @@ export function ContactStage() {
                       href={PROFILE.githubUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="group flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 font-mono text-xs text-zinc-300 transition-colors hover:border-white/30 hover:text-white"
+                      className="group flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--surface)]/40 px-4 py-3 font-mono text-xs text-[var(--fg-muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--fg)]"
                     >
                       <span className="inline-flex items-center gap-2">
                         <GitHubIcon className="h-3.5 w-3.5" />
@@ -200,7 +199,7 @@ export function ContactStage() {
                       href={PROFILE.cvUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="group col-span-2 flex items-center justify-between rounded-xl border border-[#6EA8FF]/35 bg-[#6EA8FF]/10 px-4 py-3 font-mono text-xs text-[#6EA8FF] transition-colors hover:bg-[#6EA8FF] hover:text-[#0D1016] sm:col-span-1"
+                      className="group col-span-2 flex items-center justify-between rounded-xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] px-4 py-3 font-mono text-xs text-[var(--accent)] transition-colors hover:bg-[var(--accent)] hover:text-[var(--bg)] sm:col-span-1"
                     >
                       <span className="inline-flex items-center gap-2">
                         <Download className="h-3.5 w-3.5" />
@@ -213,8 +212,8 @@ export function ContactStage() {
               </div>
 
               {/* Right: Interactive Quick Message Composer */}
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-7 lg:col-span-6">
-                <div className="font-mono text-[11px] uppercase tracking-wider text-zinc-400">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface)]/65 p-6 backdrop-blur-sm sm:p-7 lg:col-span-6">
+                <div className="font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
                   {lang === "id" ? "Kirim Pesan Cepat" : "Quick Message"}
                 </div>
 
@@ -229,8 +228,8 @@ export function ContactStage() {
                         onClick={() => setTopicIdx(idx)}
                         className={`cursor-pointer rounded-full px-3.5 py-1.5 font-mono text-[11px] transition-all ${
                           active
-                            ? "bg-white font-semibold text-[#0D1016]"
-                            : "border border-white/15 text-zinc-300 hover:border-white/40 hover:text-white"
+                            ? "bg-[var(--fg)] font-semibold text-[var(--bg)]"
+                            : "border border-[var(--line-strong)] text-[var(--fg-muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
                         }`}
                       >
                         {topic[lang]}
@@ -250,7 +249,7 @@ export function ContactStage() {
                         ? "Nama / Perusahaan (opsional)"
                         : "Name / Company (optional)"
                     }
-                    className="w-full rounded-xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#6EA8FF] focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]/70 focus:border-[var(--accent)] focus:outline-none"
                   />
                   <textarea
                     rows={3}
@@ -261,7 +260,7 @@ export function ContactStage() {
                         ? `Tulis detail singkat tentang ${selectedTopic} (opsional)...`
                         : `Write a brief note about ${selectedTopic} (optional)...`
                     }
-                    className="w-full resize-none rounded-xl border border-white/12 bg-black/30 px-4 py-3 text-sm text-white placeholder:text-zinc-500 focus:border-[#6EA8FF] focus:outline-none"
+                    className="w-full resize-none rounded-xl border border-[var(--line)] bg-[var(--bg)] px-4 py-3 text-sm text-[var(--fg)] placeholder:text-[var(--fg-muted)]/70 focus:border-[var(--accent)] focus:outline-none"
                   />
                 </div>
 
@@ -271,9 +270,9 @@ export function ContactStage() {
                     <button
                       type="button"
                       onClick={handleSendWhatsApp}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[#0D1016] transition-opacity hover:opacity-90"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--fg)] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--bg)] transition-opacity hover:opacity-90"
                     >
-                      <WhatsAppIcon className="h-4 w-4 text-emerald-600" />
+                      <WhatsAppIcon className="h-4 w-4" />
                       {lang === "id"
                         ? "Kirim via WhatsApp"
                         : "Send via WhatsApp"}
@@ -285,7 +284,7 @@ export function ContactStage() {
                     <button
                       type="button"
                       onClick={handleSendEmail}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-white/10"
+                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line-strong)] px-5 py-3 text-xs font-semibold uppercase tracking-wider text-[var(--fg)] transition-colors hover:bg-[var(--elevated)]"
                     >
                       <Mail className="h-3.5 w-3.5" />
                       {lang === "id" ? "Kirim via Email" : "Send via Email"}

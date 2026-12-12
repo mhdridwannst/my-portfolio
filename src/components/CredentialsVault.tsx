@@ -6,10 +6,14 @@ import {
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
+  Cpu,
   FileText,
   Grid2X2,
   List,
   Maximize2,
+  Radar,
+  Server,
+  Shield,
   ShieldCheck,
   X,
 } from "lucide-react";
@@ -28,6 +32,13 @@ import { ScrollReveal, TiltFrame } from "@/components/MotionPrimitives";
 
 type CertFilter = "Semua" | CertGroup;
 type ViewMode = "gallery" | "list";
+
+const SPEC_ICON: Record<string, React.ReactNode> = {
+  "01": <Shield className="h-4 w-4 text-[var(--accent)]" />,
+  "02": <Server className="h-4 w-4 text-[var(--accent)]" />,
+  "03": <Cpu className="h-4 w-4 text-[var(--accent)]" />,
+  "04": <Radar className="h-4 w-4 text-[var(--accent)]" />,
+};
 
 interface UnifiedCert {
   id: string;
@@ -284,13 +295,8 @@ export function CredentialsVault({
                         </div>
                       )}
 
-                      {/* Status + Zoom Pill */}
+                      {/* Zoom Cue */}
                       <div className="absolute top-3 right-3 flex items-center gap-1.5">
-                        {cert.imageSrc && (
-                          <span className="rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] text-emerald-400 backdrop-blur-md">
-                            {lang === "id" ? "Scan Asli" : "Original Scan"}
-                          </span>
-                        )}
                         {!cert.imageSrc && cert.pdfSrc && (
                           <span className="inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 font-mono text-[10px] text-sky-400 backdrop-blur-md">
                             <FileText className="h-3 w-3" />
@@ -363,28 +369,35 @@ export function CredentialsVault({
 
         {/* Education, Organizations, Specs & Real Documentation Photos */}
         <ScrollReveal>
-          <div className="mt-24 grid gap-14 border-t border-[var(--line)] pt-16 lg:grid-cols-12">
-            <div className="space-y-12 lg:col-span-6">
+          <div className="mt-24 grid items-start gap-14 border-t border-[var(--line)] pt-16 lg:grid-cols-12">
+            <div className="space-y-14 lg:col-span-6">
               <div>
                 <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
                   {lang === "id" ? "Pendidikan Formal" : "Formal Education"}
                 </h3>
-                <div className="divide-y divide-[var(--line)]">
+                <div className="relative mt-6 space-y-6 border-l border-[var(--line-strong)] pl-6">
                   {EDUCATION.map((edu) => (
-                    <div key={edu.institution} className="py-5">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <div
+                      key={edu.institution}
+                      className="group relative rounded-xl border border-transparent p-3 -m-3 transition-colors hover:border-[var(--line)] hover:bg-[var(--elevated)]/60"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-4 -left-[1.85rem] h-2.5 w-2.5 rotate-45 border border-[var(--accent)] bg-[var(--bg)] transition-colors group-hover:bg-[var(--accent)]"
+                      />
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-display text-lg font-bold">
                           {edu.institution}
                         </span>
-                        <span className="font-mono text-xs text-[var(--accent)]">
+                        <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
                           {pickLang(edu.metric, lang)}
                         </span>
                       </div>
-                      <div className="mt-0.5 font-mono text-xs text-[var(--fg-muted)]">
+                      <div className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
                         {pickLang(edu.title, lang)} ·{" "}
                         {pickLang(edu.period, lang)}
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--fg-muted)]">
                         {pickLang(edu.detail, lang)}
                       </p>
                     </div>
@@ -398,23 +411,30 @@ export function CredentialsVault({
                     ? "Organisasi & Komunitas PENS"
                     : "Organizations & Communities"}
                 </h3>
-                <div className="divide-y divide-[var(--line)]">
+                <div className="relative mt-6 space-y-5 border-l border-[var(--line-strong)] pl-6">
                   {ORGANIZATIONS.map((org) => {
                     const orgName = pickLang(org.name, lang);
                     return (
-                      <div key={orgName} className="py-4">
-                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <div
+                        key={orgName}
+                        className="group relative rounded-xl border border-transparent p-3 -m-3 transition-colors hover:border-[var(--line)] hover:bg-[var(--elevated)]/60"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-4 -left-[1.85rem] h-2.5 w-2.5 rotate-45 border border-[var(--line-strong)] bg-[var(--bg)] transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)]"
+                        />
+                        <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-base font-semibold">
                             {orgName}
                           </span>
-                          <span className="font-mono text-xs text-[var(--fg-muted)]">
+                          <span className="rounded-md border border-[var(--line)] bg-[var(--surface)] px-2 py-0.5 font-mono text-[11px] text-[var(--fg-muted)]">
                             {pickLang(org.period, lang)}
                           </span>
                         </div>
                         <div className="mt-0.5 font-mono text-xs text-[var(--accent)]">
                           {pickLang(org.role, lang)}
                         </div>
-                        <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
+                        <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">
                           {pickLang(org.detail, lang)}
                         </p>
                       </div>
@@ -424,27 +444,57 @@ export function CredentialsVault({
               </div>
             </div>
 
-            <div className="space-y-12 lg:col-span-6">
+            <div className="space-y-12 lg:sticky lg:top-10 lg:col-span-6">
               <div>
                 <h3 className="border-b border-[var(--line-strong)] pb-3 font-mono text-xs uppercase tracking-[0.16em] text-[var(--fg-muted)]">
                   {lang === "id"
                     ? "Spesifikasi Teknis"
                     : "Technical Specifications"}
                 </h3>
-                <div className="divide-y divide-[var(--line)]">
-                  {CAPABILITY_SPECS.map((spec) => (
-                    <div
-                      key={spec.code}
-                      className="grid gap-2 py-5 sm:grid-cols-12"
-                    >
-                      <div className="font-mono text-xs text-[var(--fg-muted)] sm:col-span-4">
-                        {spec.code} — {spec.domain}
+                <div className="mt-5 space-y-4">
+                  {CAPABILITY_SPECS.map((spec) => {
+                    const skills = pickLang(spec.stack, lang)
+                      .split("·")
+                      .map((s) => s.trim())
+                      .filter(Boolean);
+                    return (
+                      <div
+                        key={spec.code}
+                        className="rounded-2xl border border-[var(--line)] bg-[var(--elevated)] p-5 transition-colors hover:border-[var(--line-strong)]"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5">
+                            <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--line)] bg-[var(--surface)]">
+                              {SPEC_ICON[spec.code]}
+                            </span>
+                            <div>
+                              <span className="block font-mono text-[10px] text-[var(--accent)]">
+                                {spec.code}
+                              </span>
+                              <span className="font-display text-sm font-bold">
+                                {spec.domain}
+                              </span>
+                            </div>
+                          </div>
+                          <span className="font-mono text-[10px] text-[var(--fg-muted)]">
+                            {skills.length}{" "}
+                            {lang === "id" ? "Teknologi" : "Skills"}
+                          </span>
+                        </div>
+
+                        <div className="mt-4 flex flex-wrap gap-1.5">
+                          {skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="rounded-md border border-[var(--line)] bg-[var(--surface)]/70 px-2.5 py-1 font-mono text-[11px] text-[var(--fg)] transition-colors hover:border-[var(--accent)]/60 hover:bg-[var(--accent-soft)]"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                      <div className="font-mono text-xs leading-relaxed sm:col-span-8">
-                        {pickLang(spec.stack, lang)}
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
 
@@ -500,16 +550,16 @@ export function CredentialsVault({
               className="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-[var(--line-strong)] bg-[var(--bg)] shadow-2xl"
             >
               {/* Modal Header */}
-              <div className="flex items-center justify-between border-b border-[var(--line)] px-6 py-4">
-                <div>
-                  <p className="font-mono text-xs text-[var(--accent)]">
+              <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] px-4 py-3.5 sm:px-6 sm:py-4">
+                <div className="min-w-0">
+                  <p className="truncate font-mono text-xs text-[var(--accent)]">
                     {activeLightbox.issuer} · {activeLightbox.year}
                   </p>
-                  <h3 className="font-display text-lg font-bold">
+                  <h3 className="truncate font-display text-base font-bold sm:text-lg">
                     {activeLightbox.title}
                   </h3>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     aria-label="Sertifikat sebelumnya"

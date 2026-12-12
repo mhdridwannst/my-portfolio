@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { ArrowUpRight, GitFork, Star } from "lucide-react";
 import { PROFILE, REPO_OVERRIDES } from "@/data/profile";
@@ -20,15 +20,23 @@ function getColor(lang: string | null): string {
   return LANG_COLOR[lang] ?? "bg-zinc-500";
 }
 
+const emptySubscribe = () => () => {};
+
 export function GitHubExplorer({ data }: { data: GitHubPayload }) {
   const { lang } = useLanguage();
+  const hydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [selectedLang, setSelectedLang] = useState<string>("Semua");
+  const displayLang = hydrated ? lang : "id";
 
   const getRepoDescription = (name: string, fallback: string) => {
-    const override = REPO_OVERRIDES[name]?.description?.[lang];
+    const override = REPO_OVERRIDES[name]?.description?.[displayLang];
     if (override) return override;
     if (
-      lang === "en" &&
+      displayLang === "en" &&
       fallback === "Repositori kode sumber dan dokumentasi teknis."
     ) {
       return "Source code repository and technical documentation.";
@@ -64,7 +72,7 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
               03 / Live Open Source
             </span>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-[-0.03em] sm:text-5xl">
-              {lang === "id" ? "Repositori GitHub" : "GitHub Repositories"}
+              {displayLang === "id" ? "Repositori GitHub" : "GitHub Repositories"}
             </h2>
           </div>
 
@@ -119,7 +127,9 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
                         : "border border-[var(--line)] text-[var(--fg-muted)] hover:text-[var(--fg)]"
                     }`}
                   >
-                    {langOption === "Semua" && lang === "en" ? "All" : langOption}
+                    {langOption === "Semua" && displayLang === "en"
+                      ? "All"
+                      : langOption}
                   </button>
                 ))}
               </div>
@@ -138,25 +148,25 @@ export function GitHubExplorer({ data }: { data: GitHubPayload }) {
               rel="noreferrer"
               className="group -mx-4 grid grid-cols-1 gap-2 rounded-xl px-4 py-5 transition-colors hover:bg-[var(--surface)] md:grid-cols-12 md:items-center md:gap-4"
             >
-              <div className="col-span-3 flex items-center gap-2 font-mono text-sm font-semibold">
+              <div className="flex items-center gap-2 font-mono text-sm font-semibold md:col-span-3">
                 <span className="truncate group-hover:text-[var(--accent)]">
                   {repo.name}
                 </span>
                 <ArrowUpRight className="h-4 w-4 shrink-0 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" />
               </div>
 
-              <div className="col-span-5 text-sm text-[var(--fg-muted)]">
+              <div className="text-sm text-[var(--fg-muted)] md:col-span-5">
                 {getRepoDescription(repo.name, repo.description)}
               </div>
 
-              <div className="col-span-2 inline-flex items-center gap-2 font-mono text-xs">
+              <div className="inline-flex items-center gap-2 font-mono text-xs md:col-span-2">
                 <span
                   className={`h-2 w-2 rounded-full ${getColor(repo.language)}`}
                 />
                 <span>{repo.language ?? "Code"}</span>
               </div>
 
-              <div className="col-span-2 flex items-center gap-4 font-mono text-xs text-[var(--fg-muted)] md:justify-end">
+              <div className="flex items-center gap-4 font-mono text-xs text-[var(--fg-muted)] md:col-span-2 md:justify-end">
                 <span className="inline-flex items-center gap-1">
                   <Star className="h-3.5 w-3.5" />
                   {repo.stargazers_count}

@@ -52,11 +52,12 @@ function ProjectMediaStage({
             key={currentSrc}
             src={currentSrc}
             alt={title}
+            onClick={() => onZoom(currentSrc, title)}
             initial={{ opacity: 0.4, scale: 1.02 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0.4 }}
             transition={{ duration: 0.25 }}
-            className="h-full w-full object-cover"
+            className="h-full w-full cursor-zoom-in object-cover"
           />
         </AnimatePresence>
 
@@ -132,16 +133,31 @@ function ProjectMediaStage({
 
   // 3. Fallback jujur: Clean Architecture Specification (tanpa gambar/widget palsu)
   return (
-    <div className="flex h-full w-full flex-col justify-between bg-[var(--surface)] p-6">
+    <div
+      style={{
+        backgroundImage:
+          "radial-gradient(var(--line-strong) 1px, transparent 1px)",
+        backgroundSize: "18px 18px",
+      }}
+      className="flex h-full w-full flex-col justify-between bg-[var(--surface)] p-6"
+    >
       <div className="flex items-center justify-between font-mono text-[11px] uppercase tracking-wider text-[var(--fg-muted)]">
-        <span>SYSTEM ARCHITECTURE · CASE {project.index}</span>
-        <span>{project.year}</span>
+        <span className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--elevated)]/90 px-2.5 py-0.5">
+          <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+          SYSTEM ARCHITECTURE · CASE {project.index}
+        </span>
+        <span className="rounded-full border border-[var(--line)] bg-[var(--elevated)]/90 px-2.5 py-0.5">
+          {project.year}
+        </span>
       </div>
 
-      <div className="my-auto space-y-2.5">
+      <div className="my-auto space-y-2">
         {project.architecture.map((node, i) => (
-          <div key={node} className="flex items-center gap-3 font-mono text-xs">
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--line-strong)] bg-[var(--elevated)] text-[10px] font-semibold">
+          <div
+            key={node}
+            className="flex items-center gap-3 rounded-xl border border-[var(--line)] bg-[var(--elevated)]/90 px-3 py-2 font-mono text-xs backdrop-blur-xs transition-colors hover:border-[var(--accent)]/50"
+          >
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--line-strong)] bg-[var(--surface)] text-[10px] font-semibold text-[var(--accent)]">
               0{i + 1}
             </span>
             <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" />
@@ -192,6 +208,21 @@ export function InteractiveWork({
 
   const activeProject =
     items.find((p) => p.id === activeId) ?? items[0] ?? PROJECTS[0];
+
+  useEffect(() => {
+    const onSelectProject = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      const found = PROJECTS.find((p) => p.id === id);
+      if (found) {
+        setFilter("Semua");
+        setActiveId(found.id);
+        setDrawer(found);
+      }
+    };
+    window.addEventListener("ridwan-select-project", onSelectProject);
+    return () =>
+      window.removeEventListener("ridwan-select-project", onSelectProject);
+  }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -316,6 +347,19 @@ export function InteractiveWork({
                       <p className="mt-2 text-sm leading-relaxed text-[var(--fg-muted)]">
                         {pickLang(project.summary, lang)}
                       </p>
+
+                      {selected && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {project.stack.slice(0, 4).map((tech) => (
+                            <span
+                              key={tech}
+                              className="rounded-md border border-[var(--line)] bg-[var(--elevated)] px-2 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]"
+                            >
+                              {tech}
+                            </span>
+                          ))}
+                        </div>
+                      )}
 
                       <div className="mt-3.5 flex flex-wrap items-center gap-3 font-mono text-[11px] text-[var(--fg-muted)]">
                         <span className="text-[var(--fg)]">

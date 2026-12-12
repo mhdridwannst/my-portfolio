@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans, Syne } from "next/font/google";
+import {
+  CommandPalette,
+  ScrollProgressBar,
+} from "@/components/CommandPalette";
 import { LanguageProvider } from "@/components/LanguageProvider";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import "./globals.css";
@@ -58,6 +62,8 @@ export default function RootLayout({
       <body className="antialiased selection:bg-[var(--fg)] selection:text-[var(--bg)]">
         <div className="film-grain" aria-hidden="true" />
         <LanguageProvider>
+          <ScrollProgressBar />
+          <CommandPalette />
           <SmoothScroll>{children}</SmoothScroll>
         </LanguageProvider>
       </body>

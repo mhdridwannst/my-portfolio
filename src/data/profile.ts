@@ -18,7 +18,7 @@ export const PROFILE = {
   name: "Mhd. Ridwan",
   displayFirst: "MHD.",
   displayLast: "RIDWAN",
-  role: "Telecom, IoT & Backend Engineer",
+  role: "Networking, IoT, Software, & Cybersecurity Enthusiast",
   degree: {
     id: "D4 Teknik Telekomunikasi · Semester 6",
     en: "B.A.Sc. Telecommunication Engineering · Semester 6",
@@ -31,7 +31,7 @@ export const PROFILE = {
   gpa: "3.33 / 4.00",
   location: "Surabaya, Indonesia",
   availability: {
-    id: "Terbuka untuk Kerja Praktik (KP) & Magang 2026",
+    id: "Terbuka untuk Kerja & Magang",
     en: "Open for Internship & Engineering Roles 2026",
   } satisfies Localized<string>,
   email: "mhdridwan1331@gmail.com",
@@ -479,25 +479,6 @@ export const CERTIFICATES: CertificateItem[] = [
     },
   },
   {
-    id: "dicoding-java",
-    fileKey: "dicoding-java",
-    matchKeywords: ["java", "dicoding-java"],
-    title: {
-      id: "Memulai Pemrograman Dengan Java",
-      en: "Getting Started with Java Programming",
-    },
-    issuer: {
-      id: "Dicoding Indonesia",
-      en: "Dicoding Indonesia",
-    },
-    year: "2026",
-    group: "Dev & AI",
-    focus: {
-      id: ["OOP Fundamentals", "Java Standard Library", "Clean Logic"],
-      en: ["OOP Fundamentals", "Java Standard Library", "Clean Logic"],
-    },
-  },
-  {
     id: "dicoding-pm",
     fileKey: "dicoding-manajemen-proyek",
     matchKeywords: ["proyek", "manajemen", "project"],
@@ -526,7 +507,7 @@ export const CERTIFICATES: CertificateItem[] = [
     },
     issuer: {
       id: "Himpunan Mahasiswa Teknik Telekomunikasi PENS",
-      en: "Telecommunication Engineering Student Association (HMTT) PENS",
+      en: "Telecommunication Engineering Student Association (Hima Telkom) PENS",
     },
     year: "2026",
     group: "Dev & AI",
@@ -541,6 +522,82 @@ export const CERTIFICATES: CertificateItem[] = [
         "Engineering Readiness",
         "Professional Workflow",
       ],
+    },
+  },
+  {
+    id: "htb-holmes-ctf",
+    fileKey: "HTB_Holmes",
+    matchKeywords: ["htb", "holmes"],
+    title: {
+      id: "Holmes CTF 2026 — Rank 472 / 5.637 Tim (3.975 Pts)",
+      en: "Holmes CTF 2026 — Rank 472 / 5,637 Teams (3,975 Pts)",
+    },
+    issuer: {
+      id: "Hack The Box",
+      en: "Hack The Box",
+    },
+    year: "2026",
+    group: "Network & Security",
+    focus: {
+      id: ["Capture The Flag", "46/111 Challenges", "Cybersecurity"],
+      en: ["Capture The Flag", "46/111 Challenges", "Cybersecurity"],
+    },
+  },
+  {
+    id: "komdigi-fiber-optic",
+    fileKey: "FundamentalFiberOptics",
+    matchKeywords: ["fiber", "optic"],
+    title: {
+      id: "Fundamental of Optic Installation & Activation Technician — DEX",
+      en: "Fundamental of Optic Installation & Activation Technician — DEX",
+    },
+    issuer: {
+      id: "Digital Talent Scholarship — Komdigi × PENS",
+      en: "Digital Talent Scholarship — Komdigi × PENS",
+    },
+    year: "2026",
+    group: "Network & Security",
+    focus: {
+      id: ["Fiber Optics", "Optic Installation", "Network Activation"],
+      en: ["Fiber Optics", "Optic Installation", "Network Activation"],
+    },
+  },
+  {
+    id: "gdgoc-robotics",
+    fileKey: "RoboticsAutonomous",
+    matchKeywords: ["robotics", "autonomous"],
+    title: {
+      id: "Integrating Embedded Systems for Autonomous Robotics Development",
+      en: "Integrating Embedded Systems for Autonomous Robotics Development",
+    },
+    issuer: {
+      id: "Google Developer Group on Campus Indonesia",
+      en: "Google Developer Group on Campus Indonesia",
+    },
+    year: "2026",
+    group: "Dev & AI",
+    focus: {
+      id: ["Embedded Systems", "Autonomous Robotics", "System Integration"],
+      en: ["Embedded Systems", "Autonomous Robotics", "System Integration"],
+    },
+  },
+  {
+    id: "pens-hackathon",
+    fileKey: "HackathonPENS",
+    matchKeywords: ["hackathon", "hackathonpens"],
+    title: {
+      id: "Road to PENS Hackathon 2026 — AI Digital Campus Workers",
+      en: "Road to PENS Hackathon 2026 — AI Digital Campus Workers",
+    },
+    issuer: {
+      id: "Politeknik Elektronika Negeri Surabaya (PENS)",
+      en: "Electronic Engineering Polytechnic Institute of Surabaya (EEPIS)",
+    },
+    year: "2026",
+    group: "Dev & AI",
+    focus: {
+      id: ["AI Productivity", "Digital Campus", "Hackathon"],
+      en: ["AI Productivity", "Digital Campus", "Hackathon"],
     },
   },
 ];
@@ -635,7 +692,7 @@ export const ORGANIZATIONS = [
       en: "2025 — 2026",
     } satisfies Localized<string>,
     name: {
-      id: "Suksesi Pemilihan Ketua HMTT PENS",
+      id: "Suksesi Pemilihan Ketua Hima Telkom PENS",
       en: "HMTT PENS Chair Election Committee",
     } satisfies Localized<string>,
     role: {
